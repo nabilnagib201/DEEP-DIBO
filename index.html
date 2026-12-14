@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DEEP DIBO // نظرة عامة على المشروع</title>
+  <link rel="stylesheet" href="static/style.css?v=2" />
+</head>
+
+<body class="page-enter">
+  <nav class="os-unified-nav">
+    <a class="nav" href="/"><span>⌂</span><span>الرئيسية</span></a>
+    <a class="nav" href="/dashboard"><span>▦</span><span>لوحة التحكم</span></a>
+    <a class="nav" href="/people"><span>◉</span><span>الأشخاص</span></a>
+    <a class="nav" href="/tasks"><span>✓</span><span>المهام</span></a>
+    <a class="nav" href="/assets"><span>◇</span><span>الأصول</span></a>
+    <a class="nav" href="/analysis"><span>◌</span><span>التحليل</span></a>
+    <a class="nav" href="/notes"><span>▤</span><span>الملاحظات</span></a>
+    <a class="nav" href="/logs"><span>≡</span><span>السجلات</span></a>
+    <a class="nav" href="/tshgi3"><span>⚡</span><span>أشياء تجعلك تستمر</span></a>
+    <a class="nav" href="/terminal"><span>⌘</span><span>الطرفية</span></a>
+    <a class="nav" href="/files"><span>▣</span><span>الملفات</span></a>
+    <a class="nav" href="/settings"><span>⚙</span><span>الإعدادات</span></a>
+    <a class="nav" href="/hub"><span>⌂</span><span>مركز التطبيقات</span></a>
+  </nav>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span>DD</span>
+        <div><b>DEEP DIBO</b><small>CYBER OPERATIONS</small></div>
+      </div>
+      <nav class="sidebar-nav" aria-label="القائمة الجانبية">
+        <a class="nav" href="#about"><span class="nav-icon">◈</span><span>المشروع</span></a>
+        <a class="nav" href="#stack"><span class="nav-icon">⌁</span><span>المكوّنات</span></a>
+        <a class="nav" href="#pages"><span class="nav-icon">▦</span><span>الصفحات</span></a>
+        <a class="nav" href="#security"><span class="nav-icon">⚑</span><span>قائمة تحقق أمنية</span></a>
+        <a class="nav" href="#next"><span class="nav-icon">→</span><span>الخطوات الجاية</span></a>
+      </nav>
+      <div class="side-bottom">
+        <div class="online"><i></i> LOCAL NODE ONLINE</div>
+        <a class="logout" href="/">↪ صفحة الدخول</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <span class="eyebrow">DD // SECURE LOCAL NODE</span>
+          <h2>نظرة عامة على المشروع</h2>
+          <p class="page-description">
+            الصفحة دي بتشرح DEEP DIBO OS 2.0: بيعمل إيه، من إيه، وإيه الملاحظات الأمنية المهمة قبل ما تشغّله.
+          </p>
+        </div>
+        <div class="topbar-status">
+          <span class="status-dot"></span>
+          <span class="badge">DOCS / STATIC</span>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <span>PROJECT OVERVIEW</span>
+          <h1>DEEP DIBO OS 2.0</h1>
+          <p>
+            سيرفر شخصي بيشتغل على جهازك وبتفتحه من المتصفح. فيه داشبورد للبيانات والمهام
+            والمذكرات، ومحرر أكواد، وطرفية، وشات ذكاء اصطناعي محلي، وكله ورا حساب أدمن واحد.
+          </p>
+          <div class="hero-badges" dir="ltr">
+            <i>NODE.JS 22.5+</i><i>EXPRESS 5</i><i>SQLITE</i><i>SELF-HOSTED</i>
+          </div>
+        </div>
+        <div class="radar"><span></span></div>
+      </section>
+
+      <div class="stats">
+        <div class="stat"><small>الصفحات</small><b>24</b></div>
+        <div class="stat"><small>الإصدار</small><b>2.0</b></div>
+        <div class="stat"><small>حساب الأدمن</small><b>1</b></div>
+        <div class="stat"><small>مكتبات خارجية</small><b>2</b></div>
+      </div>
+
+      <section class="panel" id="about">
+        <div class="panel-header">
+          <div>
+            <div class="section-kicker">WHAT IT IS</div>
+            <h3>المشروع ده إيه؟</h3>
+            <p>
+              نسخة 2.0 مكتوبة بـ Node.js بدل نسخة Python/Flask القديمة. Go اتشال كمان.
+              نفس الفكرة: نسخة بتشغّلها بنفسك على جهازك، من غير أي خدمة سحابية.
+            </p>
+          </div>
+          <div class="panel-indicator"><span></span>V2.0</div>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <div>
+              <b>بيشتغل إزاي</b>
+              <span>Node.js 22.5+ مع Express 5. الأوامر: npm install ثم npm start، وبعدها افتح العنوان اللي هيظهر في الترمينال.</span>
+            </div>
+            <span class="badge">SETUP</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>البيانات</b>
+              <span>قاعدة SQLite مدمجة في Node (node:sqlite) في ملف واحد: deep_dibo.db. بتخزن الأشخاص والمهام والمذكرات والسجل.</span>
+            </div>
+            <span class="badge">DATA</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>الواجهة</b>
+              <span>صفحات HTML جوه مجلد templates، والشكل والسلوك في static/style.css و static/app.js.</span>
+            </div>
+            <span class="badge">UI</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>الدخول</b>
+              <span>حساب أدمن واحد بس. أي صفحة تانية بترجّعك لصفحة الدخول لو مش مسجل.</span>
+            </div>
+            <span class="badge">AUTH</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>الصفحة دي</b>
+              <span>ملف توثيق ثابت بس. مش متوصلة بمسار في السيرفر، و"/" لسه بيفتح صفحة الدخول.</span>
+            </div>
+            <span class="badge">DOCS</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="stack">
+        <div class="panel-header">
+          <div>
+            <div class="section-kicker">STRUCTURE</div>
+            <h3>المكوّنات</h3>
+            <p>الملفات الأساسية اللي بتبني المشروع.</p>
+          </div>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <div>
+              <b>server.js</b>
+              <span>السيرفر: تسجيل الدخول، مسارات الصفحات، والـAPI بتاع البيانات والمهام والمذكرات.</span>
+            </div>
+            <span class="badge">BACKEND</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>ide.js</b>
+              <span>محرر الأكواد: شجرة ملفات، قراءة وكتابة وحفظ، بحث، ونسخ احتياطي قبل الحفظ.</span>
+            </div>
+            <span class="badge">IDE</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>share.js</b>
+              <span>مشاركة ملفات من الجهاز بلينك، مع إمكانية استكمال التحميل لو النت قطع.</span>
+            </div>
+            <span class="badge">SHARE</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>static/ai.js</b>
+              <span>شات الذكاء الاصطناعي، بيتكلم مع Ollama اللي شغّال على جهازك، من غير أي خدمة بره.</span>
+            </div>
+            <span class="badge">AI</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>security/</b>
+              <span>محرك أمان مكتوب بـPython في مجلد منفصل، بيسجل الأحداث وبيطبّق سياسات على المدخلات.</span>
+            </div>
+            <span class="badge">GUARD</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="pages">
+        <div class="panel-header">
+          <div>
+            <div class="section-kicker">PAGES</div>
+            <h3>الصفحات</h3>
+            <p>كل الصفحات دي ورا تسجيل الدخول، ما عدا صفحة الدخول نفسها.</p>
+          </div>
+          <div class="panel-indicator"><span></span>24</div>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <div>
+              <b>مركز القيادة · الأشخاص · المهام · الأصول</b>
+              <span>لوحة التحكم الرئيسية، سجل الأشخاص بالصور، المهام وحالتها، والأصول المسجلة.</span>
+            </div>
+            <span class="badge">CORE</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>الملاحظات · التحليل · السجل · الأرشيف</b>
+              <span>مذكرات، تحليل للبيانات المدخلة، سجل الحركات، وأرشيف الملفات القديمة.</span>
+            </div>
+            <span class="badge">CORE</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>الملفات · مركز التطبيقات · الإعدادات</b>
+              <span>رفع وتنزيل الملفات، روابط سريعة للتطبيقات، وإعدادات النظام.</span>
+            </div>
+            <span class="badge">FILES</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>الطرفية</b>
+              <span>طرفية جوه المتصفح بتشغّل أوامر ومهام في الخلفية.</span>
+            </div>
+            <span class="badge">TERMINAL</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>محرر الأكواد · IDE</b>
+              <span>تعديل ملفات المشروع من المتصفح: قراءة، كتابة، إعادة تسمية، إنشاء، حذف، وتشغيل.</span>
+            </div>
+            <span class="badge">IDE</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>خريطة العقد · صفحة الفحص</b>
+              <span>عرض لعقد الشبكة المحلية، وصفحة فحص منافذ للشبكة المحلية.</span>
+            </div>
+            <span class="badge">NETWORK</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>التشفير</b>
+              <span>تشفير وفك تشفير نصوص بـAES-256-GCM مع مفتاح مشتق من كلمة سر.</span>
+            </div>
+            <span class="badge">CRYPTO</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>الذكاء الاصطناعي · البروفايلات · العمليات · أشياء تجعلك تستمر</b>
+              <span>شات محلي، صفحات بروفايل، متابعة العمليات، وصفحة تحفيز شخصية.</span>
+            </div>
+            <span class="badge">EXTRA</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="security">
+        <div class="panel-header">
+          <div>
+            <div class="section-kicker">SECURITY CHECKLIST</div>
+            <h3>قائمة تحقق أمنية</h3>
+            <p>
+              خطوات عامة تستاهل تتعمل في أي نسخة من المشروع، قبل ما تحط عليها بيانات حقيقية.
+            </p>
+          </div>
+          <div class="panel-indicator"><span></span>CHECKLIST</div>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <div>
+              <b>باسورد قوي ومختلف</b>
+              <span>خلي باسورد الأدمن طويل ومختلف عن أي باسورد تاني بتستخدمه، ومتحطهوش في الكود
+                ولا في أي ملف مرفوع على الريبو.</span>
+            </div>
+            <span class="badge">ALWAYS</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>إعدادات الحماية من متغيرات البيئة</b>
+              <span>بدل القيم الافتراضية اللي بتيجي مع الكود، اضبط بيانات الدخول والمفاتيح من
+                متغيرات البيئة على جهازك.</span>
+            </div>
+            <span class="badge">ALWAYS</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>شغّله في مكان تتحكم فيه</b>
+              <span>خليك على جهازك، ولو هتفتح النسخة من جهاز تاني استخدم اتصال آمن. وقلّل عدد
+                الأجهزة اللي توصلها لما مش محتاجها.</span>
+            </div>
+            <span class="badge">ALWAYS</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>متخلطش بياناتك بالكود</b>
+              <span>استثني ملفات قاعدة البيانات والصور المرفوعة من الريبو، وخلي أي نسخة تنشرها
+                من غير بيانات حقيقية.</span>
+            </div>
+            <span class="badge">REPO</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>راجع صلاحيات الأدوات القوية</b>
+              <span>المحرر والطرفية أدوات بتكتب وبتشغّل حاجات. راجع صلاحياتهم قبل ما تسيب الجهاز
+                أو النسخة متاحة، واقفل اللي مش محتاجه.</span>
+            </div>
+            <span class="badge">REVIEW</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>نسخة احتياطية دورية</b>
+              <span>خد نسخة من قاعدة البيانات كل فترة، وجرّب ترجّعها مرة عشان تتأكد إنها سليمة.</span>
+            </div>
+            <span class="badge">BACKUP</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>حدّث المكتبات</b>
+              <span>Express و multer و Node نفسه بيطلعوا تحديثات أمان. خليك على إصدار مدعوم
+                وحدّث بانتظام.</span>
+            </div>
+            <span class="badge">UPDATE</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="next">
+        <div class="panel-header">
+          <div>
+            <div class="section-kicker">NEXT STEPS</div>
+            <h3>الخطوات الجاية</h3>
+            <p>بالترتيب ده، أول حاجة الأول.</p>
+          </div>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <div>
+              <b>1 · قبل أول تشغيل</b>
+              <span>راجع إعدادات الحماية، واختبر الدخول والخروج، واتأكد إن النسخة بتفتح على الجهاز اللي متوقعه.</span>
+            </div>
+            <span class="badge">DO</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>2 · قبل أي نشر</b>
+              <span>نظّف الريبو من ملفات البيانات، وحدد مين المفروض يوصل للنسخة.</span>
+            </div>
+            <span class="badge">DO</span>
+          </div>
+          <div class="row">
+            <div>
+              <b>3 · بعد كده بشكل دوري</b>
+              <span>نسخة احتياطية، تحديث المكتبات، ومراجعة سريعة لصلاحيات المحرر والطرفية.</span>
+            </div>
+            <span class="badge">DO</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="system-footer">
+        <span>DEEP DIBO SYSTEM</span>
+        <span class="footer-separator">/</span>
+        <span>PROJECT OVERVIEW</span>
+        <span class="footer-separator">/</span>
+        <span>LOCAL</span>
+      </footer>
+    </main>
+  </div>
+</body>
+
+</html>
