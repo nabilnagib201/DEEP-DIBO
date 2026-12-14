@@ -1,0 +1,29 @@
+{
+  "allowWrite": true,
+  "allowDelete": true,
+  "allowRun": true,
+  "protectCore": true,
+  "backupOnSave": true,
+  "maxBackups": 10,
+  "showDotfiles": false,
+  "maxFileKB": 512,
+  "runTimeoutSec": 30,
+  "ignore": [
+    "node_modules",
+    ".git",
+    "__pycache__",
+    ".venv",
+    "venv",
+    "deep_dibo.db",
+    "deep_dibo.db-shm",
+    "deep_dibo.db-wal",
+    ".dd_backups"
+  ],
+  "editor": {
+    "fontSize": 14,
+    "tabSize": 2,
+    "lineNumbers": true,
+    "autoSave": false,
+    "theme": "dark"
+  }
+}
