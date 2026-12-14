@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="ar" dir="ltr" data-theme="dark">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IDE - DEEP OS</title>
+<style>
+:root{
+  --mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;
+  --ui:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;
+  --fs:14px;--lh:22px;--tab:2;
+}
+[data-theme="dark"]{
+  --bg:#1e1e1e;--side:#252526;--act:#333333;--tabbg:#2d2d2d;--line:#3c3c3c;--fg:#d4d4d4;--muted:#8b8b8b;
+  --accent:#0e639c;--status:#007acc;--statusfg:#fff;--sel:rgba(38,79,120,.75);--curline:rgba(255,255,255,.045);
+  --hover:#2a2d2e;--active:#37373d;--ln:#6e7681;--ln-active:#c6c6c6;--input:#3c3c3c;--danger:#f14c4c;--ok:#4ec9b0;--find:rgba(234,92,0,.33);
+  --k:#569cd6;--s:#ce9178;--c:#6a9955;--n:#b5cea8;--f:#dcdcaa;--a:#9cdcfe;--t:#569cd6;--p:#808080;--sel2:#d7ba7d;--ty:#4ec9b0;
+}
+[data-theme="light"]{
+  --bg:#ffffff;--side:#f3f3f3;--act:#2c2c2c;--tabbg:#ececec;--line:#d4d4d4;--fg:#1f1f1f;--muted:#6b6b6b;
+  --accent:#0066b8;--status:#0066b8;--statusfg:#fff;--sel:rgba(173,214,255,.8);--curline:rgba(0,0,0,.045);
+  --hover:#e8e8e8;--active:#e4e6f1;--ln:#9a9a9a;--ln-active:#222;--input:#ffffff;--danger:#d32f2f;--ok:#0b8a6c;--find:rgba(255,190,0,.5);
+  --k:#0000ff;--s:#a31515;--c:#008000;--n:#098658;--f:#795e26;--a:#e50000;--t:#800000;--p:#800000;--sel2:#800000;--ty:#267f99;
+}
+[data-theme="hc"]{
+  --bg:#000;--side:#000;--act:#000;--tabbg:#000;--line:#6fc3df;--fg:#fff;--muted:#d0d0d0;
+  --accent:#1aebff;--status:#000;--statusfg:#fff;--sel:rgba(255,255,255,.35);--curline:rgba(255,255,255,.1);
+  --hover:#1b1b1b;--active:#262626;--ln:#fff;--ln-active:#fff;--input:#000;--danger:#ff6666;--ok:#4ec9b0;--find:rgba(255,160,0,.6);
+  --k:#569cd6;--s:#ce9178;--c:#7ca668;--n:#b5cea8;--f:#dcdcaa;--a:#9cdcfe;--t:#569cd6;--p:#d4d4d4;--sel2:#d7ba7d;--ty:#4ec9b0;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font:13px var(--ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+#app{display:flex;flex-direction:column;height:100%}
+/* title bar */
+#titlebar{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;background:var(--side);border-bottom:1px solid var(--line);flex:none}
+#title{flex:1;text-align:center;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr}
+.tb{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border:1px solid var(--line);background:transparent;border-radius:5px;color:var(--fg);white-space:nowrap}
+.tb:hover{background:var(--hover)}
+.tb.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.tb.primary:hover{filter:brightness(1.12)}
+.brand{font-weight:700;letter-spacing:.5px}
+/* layout */
+#main{flex:1;display:flex;min-height:0;position:relative}
+#activity{width:48px;background:var(--act);display:flex;flex-direction:column;align-items:center;padding-top:4px;flex:none}
+.ab{width:48px;height:46px;border:0;background:none;color:#9a9a9a;font-size:19px;border-left:2px solid transparent;position:relative}
+.ab:hover{color:#fff}.ab.on{color:#fff;border-left-color:#fff}
+.ab .badge{position:absolute;right:7px;bottom:7px;font-size:10px;background:var(--accent);color:#fff;border-radius:8px;padding:0 5px;line-height:15px}
+.ab.sp{margin-top:auto}
+#sidebar{width:260px;min-width:160px;max-width:70vw;background:var(--side);display:flex;flex-direction:column;flex:none;overflow:hidden}
+#sidebar.hidden{display:none}
+.view{display:none;flex-direction:column;min-height:0;flex:1}
+.view.on{display:flex}
+.vh{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--muted);text-transform:uppercase;flex:none}
+.vh .ic{display:flex;gap:2px}
+.ibtn{width:24px;height:24px;border:0;background:none;border-radius:4px;color:var(--muted);font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.ibtn:hover{background:var(--hover);color:var(--fg)}
+.scroll{overflow:auto;flex:1;min-height:0}
+.rz{flex:none;background:transparent;position:relative;z-index:5}
+.rz-v{width:4px;cursor:col-resize;margin:0 -2px}.rz-h{height:4px;cursor:row-resize;margin:-2px 0}
+.rz:hover,.rz.drag{background:var(--accent)}
+#center{flex:1;min-width:0;display:flex;flex-direction:column}
+/* tree */
+.row{display:flex;align-items:center;height:24px;padding-right:6px;cursor:pointer;white-space:nowrap;user-select:none;position:relative}
+.row:hover{background:var(--hover)}.row.sel{background:var(--active)}
+.row .nm{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.row .more{display:none;width:22px;height:20px;border:0;background:none;color:var(--muted);border-radius:3px}
+.row:hover .more{display:inline-block}
+@media (hover:none){.row .more{display:inline-block}}
+.row .twisty{width:16px;text-align:center;color:var(--muted);font-size:10px;flex:none}
+.fi{width:22px;flex:none;text-align:center;font:700 9px var(--mono);margin-right:4px}
+.fi.js{color:#e5c07b}.fi.json{color:#d7ba7d}.fi.html{color:#e37933}.fi.css{color:#519aba}.fi.py{color:#6fb3e0}.fi.md{color:#8fa1b3}.fi.txt,.fi.sh{color:var(--muted)}.fi.dir{color:#c09553;font-size:11px}
+.dim{opacity:.6}
+/* tabs */
+#tabs{display:flex;background:var(--tabbg);overflow-x:auto;flex:none;min-height:35px;scrollbar-width:thin}
+.tab{display:flex;align-items:center;gap:6px;padding:0 8px 0 12px;height:35px;background:var(--tabbg);border-right:1px solid var(--bg);color:var(--muted);cursor:pointer;white-space:nowrap;flex:none;border-top:1px solid transparent}
+.tab.active{background:var(--bg);color:var(--fg);border-top-color:var(--accent)}
+.tab .x{width:18px;height:18px;border-radius:4px;border:0;background:none;color:inherit;font-size:14px;line-height:1;opacity:.7;display:inline-flex;align-items:center;justify-content:center}
+.tab .x:hover{background:var(--hover);opacity:1}
+.tab.dirty .x{font-size:0}.tab.dirty .x::after{content:"●";font-size:12px}.tab.dirty .x:hover::after{content:"×";font-size:15px}
+.tab.core .nm::after{content:" ⚙";opacity:.6;font-size:11px}
+/* stage */
+#stage{flex:1;min-height:0;position:relative;background:var(--bg)}
+#welcome{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:var(--muted);text-align:center;padding:20px;overflow:auto}
+#welcome h1{margin:0;font-size:30px;color:var(--fg);font-weight:300;letter-spacing:1px}
+#welcome .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#welcome .keys{display:grid;grid-template-columns:auto auto;gap:6px 18px;font-size:12.5px;text-align:left;direction:ltr}
+kbd{background:var(--tabbg);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font:11px var(--mono);color:var(--fg)}
+#recent{display:flex;flex-direction:column;gap:3px;font:12px var(--mono);direction:ltr}
+#recent a{color:var(--accent);cursor:pointer}
+#editor{position:absolute;inset:0;display:none}
+#editor.on{display:block}
+#cbody{position:absolute;inset:0;overflow:auto}
+#inner{display:flex;width:max-content;min-width:100%;min-height:100%}
+#gutter{position:sticky;left:0;z-index:3;background:var(--bg);flex:none;padding:8px 0;user-select:none;text-align:right}
+#gutter.off{display:none}
+#gnums{margin:0;padding:0 14px 0 18px;font:var(--fs)/var(--lh) var(--mono);color:var(--ln);direction:ltr}
+#codewrap{position:relative;flex:1 0 auto}
+#curline{position:absolute;left:0;right:0;height:var(--lh);background:var(--curline);pointer-events:none}
+#fmark{position:absolute;height:var(--lh);background:var(--find);outline:1px solid #ea5c00;pointer-events:none;display:none;border-radius:2px}
+#hl,#ta{margin:0;padding:8px 40px 8px 6px;font-family:var(--mono);font-size:var(--fs);line-height:var(--lh);tab-size:var(--tab);-moz-tab-size:var(--tab);white-space:pre;word-spacing:0;letter-spacing:0;border:0;direction:ltr;text-align:left;font-variant-ligatures:none}
+#hl{position:relative;pointer-events:none;color:var(--fg);min-height:100%}
+#ta{position:absolute;inset:0;width:100%;height:100%;background:transparent;color:transparent;caret-color:var(--fg);resize:none;outline:none;overflow:hidden;z-index:2}
+#ta::selection{background:var(--sel);color:transparent}
+.t-k{color:var(--k)}.t-s{color:var(--s)}.t-c{color:var(--c);font-style:italic}.t-n{color:var(--n)}.t-f{color:var(--f)}
+.t-a{color:var(--a)}.t-t{color:var(--t)}.t-p{color:var(--p)}.t-sel{color:var(--sel2)}.t-h{color:var(--k);font-weight:700}.t-b{font-weight:700;color:var(--f)}.t-ty{color:var(--ty)}
+#viewer{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--muted);padding:20px;text-align:center;overflow:auto}
+#viewer.on{display:flex}
+#viewer img{max-width:92%;max-height:80%;background:repeating-conic-gradient(#8883 0 25%,transparent 0 50%) 50%/16px 16px;border:1px solid var(--line)}
+/* find */
+#find{position:absolute;top:6px;right:22px;z-index:10;background:var(--side);border:1px solid var(--line);border-radius:6px;padding:6px;display:none;flex-direction:column;gap:5px;box-shadow:0 4px 18px #0008;direction:ltr}
+#find.on{display:flex}
+#find .fr{display:flex;align-items:center;gap:4px}
+#find input{background:var(--input);border:1px solid var(--line);border-radius:4px;padding:3px 7px;width:200px;outline:none}
+#find input:focus{border-color:var(--accent)}
+#find .cnt{min-width:54px;text-align:center;color:var(--muted);font-size:12px}
+.tg{border:1px solid transparent;background:none;border-radius:4px;padding:1px 6px;color:var(--muted);font:12px var(--mono)}
+.tg.on{background:var(--accent);color:#fff}
+/* panel */
+#panel{display:flex;flex-direction:column;height:240px;min-height:60px;background:var(--bg);border-top:1px solid var(--line);flex:none}
+#panel.hidden{display:none}
+#ptabs{display:flex;align-items:center;gap:2px;padding:0 8px;flex:none;height:32px}
+.pt{border:0;background:none;color:var(--muted);padding:5px 9px;font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid transparent}
+.pt.on{color:var(--fg);border-bottom-color:var(--fg)}
+#ptabs .grow{flex:1}
+.pp{display:none;flex:1;min-height:0}
+.pp.on{display:flex;flex-direction:column}
+#out,#term{flex:1;overflow:auto;padding:6px 12px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;direction:ltr;text-align:left}
+.l-err{color:var(--danger)}.l-ok{color:var(--ok)}.l-dim{color:var(--muted)}.l-cmd{color:var(--k)}
+#termin{display:flex;gap:6px;align-items:center;padding:4px 12px 8px;font:12.5px var(--mono);direction:ltr;flex:none}
+#termin input{flex:1;background:transparent;border:0;outline:none;font:inherit}
+#termin .pr{color:var(--ok);white-space:nowrap}
+#pvbar{display:flex;gap:6px;align-items:center;padding:3px 10px;flex:none;direction:ltr}
+#pvbar input{flex:1;background:var(--input);border:1px solid var(--line);border-radius:4px;padding:2px 8px;font:12px var(--mono)}
+#pv{flex:1;border:0;background:#fff;width:100%}
+/* status */
+#status{display:flex;align-items:center;gap:0;height:24px;background:var(--status);color:var(--statusfg);font-size:12px;flex:none;direction:ltr;overflow-x:auto;white-space:nowrap}
+#status .si{padding:0 10px;height:100%;display:flex;align-items:center;gap:5px;cursor:default}
+#status .si.btn{cursor:pointer}#status .si.btn:hover{background:#fff2}
+#status .gap{flex:1}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block}.dot.bad{background:#f87171}
+/* overlay: palette + dialog */
+#ov{position:fixed;inset:0;z-index:100;display:none;background:#0006}
+#ov.on{display:block}
+.box{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:min(620px,94vw);background:var(--side);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 40px #000a;overflow:hidden}
+.box input.q{width:100%;border:0;border-bottom:1px solid var(--line);background:var(--input);padding:10px 14px;outline:none;font-size:14px;direction:ltr;text-align:left}
+.list{max-height:50vh;overflow:auto}
+.it{display:flex;align-items:center;gap:10px;padding:6px 14px;cursor:pointer;direction:ltr}
+.it.on{background:var(--accent);color:#fff}
+.it .d{color:var(--muted);font-size:12px;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:50%}
+.it.on .d{color:#ddd}
+.it .h{font:11px var(--mono);opacity:.75}
+.dlg{padding:16px 18px;display:flex;flex-direction:column;gap:12px;direction:rtl}
+.dlg h3{margin:0;font-size:15px}
+.dlg label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.dlg input,.dlg select{background:var(--input);border:1px solid var(--line);border-radius:5px;padding:7px 9px;outline:none;color:var(--fg);direction:ltr;text-align:left}
+.dlg input:focus,.dlg select:focus{border-color:var(--accent)}
+.dlg .msg{color:var(--fg);line-height:1.7;white-space:pre-wrap}
+.dlg .bt{display:flex;gap:8px;justify-content:flex-start}
+.btn{border:1px solid var(--line);background:var(--tabbg);border-radius:5px;padding:6px 16px}
+.btn:hover{filter:brightness(1.15)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.d{background:var(--danger);border-color:var(--danger);color:#fff}
+/* context + toast */
+#ctx{position:fixed;z-index:120;display:none;background:var(--side);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 24px #000a;padding:4px;min-width:190px}
+#ctx.on{display:block}
+#ctx div{padding:6px 12px;border-radius:4px;cursor:pointer}
+#ctx div:hover{background:var(--accent);color:#fff}
+#ctx hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+#toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%) translateY(20px);z-index:130;background:var(--side);border:1px solid var(--line);border-right:4px solid var(--ok);padding:8px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#toast.err{border-right-color:var(--danger)}
+/* search + pages */
+.sbox{padding:0 10px 8px;display:flex;flex-direction:column;gap:6px;flex:none}
+.sbox .fr{display:flex;gap:4px;align-items:center}
+.sbox input{flex:1;background:var(--input);border:1px solid var(--line);border-radius:4px;padding:5px 8px;outline:none;min-width:0;direction:ltr}
+.sbox input:focus{border-color:var(--accent)}
+.sf{padding:4px 10px;font-weight:700;display:flex;gap:6px;cursor:pointer;direction:ltr;overflow:hidden}
+.sf small{color:var(--muted);font-weight:400}
+.sl{padding:2px 10px 2px 26px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:12px var(--mono);color:var(--muted);direction:ltr;text-align:left}
+.sl:hover,.sf:hover{background:var(--hover)}
+.sl b{color:var(--fg)}
+.pg{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line)}
+.pg .nm{flex:1;font-weight:600;direction:ltr;text-align:left}
+.tag{font-size:10px;padding:1px 6px;border-radius:9px;background:var(--tabbg);color:var(--muted)}
+.empty{padding:12px 14px;color:var(--muted);line-height:1.8}
+@media (max-width:800px){
+  #sidebar{position:absolute;left:48px;top:0;bottom:0;z-index:30;box-shadow:6px 0 24px #0008;width:min(86vw,320px)!important}
+  .rz-v{display:none}#title{display:none}.tb span.lbl{display:none}
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+  <header id="titlebar">
+    <a class="tb" href="/dashboard" title="العودة للوحة التحكم">‹ <span class="brand">DEEP IDE</span></a>
+    <div id="title">—</div>
+    <button class="tb primary" id="bRun" title="تشغيل (F5)">▶ <span class="lbl">تشغيل</span></button>
+    <button class="tb" id="bSave" title="حفظ (Ctrl+S)">💾 <span class="lbl">حفظ</span></button>
+    <button class="tb" id="bPal" title="لوحة الأوامر (Ctrl+Shift+P)">⌘ <span class="lbl">الأوامر</span></button>
+    <a class="tb" href="/settings" title="الإعدادات">⚙</a>
+  </header>
+
+  <div id="main">
+    <nav id="activity">
+      <button class="ab on" data-view="explorer" title="المستكشف">🗂</button>
+      <button class="ab" data-view="search" title="بحث (Ctrl+Shift+F)">🔍</button>
+      <button class="ab" data-view="pages" title="الصفحات">🗎</button>
+      <button class="ab sp" id="abTerm" title="الطرفية (Ctrl+`)">⌨</button>
+    </nav>
+
+    <aside id="sidebar">
+      <section class="view on" id="v-explorer">
+        <div class="vh"><span>المشروع</span>
+          <span class="ic">
+            <button class="ibtn" id="tNewFile" title="ملف جديد">＋</button>
+            <button class="ibtn" id="tNewDir" title="مجلد جديد">▣</button>
+            <button class="ibtn" id="tRefresh" title="تحديث">↻</button>
+            <button class="ibtn" id="tCollapse" title="طيّ الكل">⊟</button>
+          </span></div>
+        <div class="scroll" id="tree"></div>
+      </section>
+      <section class="view" id="v-search">
+        <div class="vh"><span>بحث في المشروع</span></div>
+        <div class="sbox">
+          <div class="fr"><input id="sq" placeholder="بحث…" spellcheck="false">
+            <button class="tg" id="sCase" title="مطابقة حالة الأحرف">Aa</button>
+            <button class="tg" id="sRx" title="تعبير نمطي">.*</button></div>
+        </div>
+        <div class="scroll" id="sres"><div class="empty">اكتب كلمة للبحث داخل كل ملفات المشروع.</div></div>
+      </section>
+      <section class="view" id="v-pages">
+        <div class="vh"><span>صفحات النظام</span>
+          <span class="ic"><button class="ibtn" id="pNew" title="صفحة جديدة">＋</button><button class="ibtn" id="pRefresh" title="تحديث">↻</button></span></div>
+        <div class="scroll" id="plist"></div>
+      </section>
+    </aside>
+    <div class="rz rz-v" id="rzV"></div>
+
+    <section id="center">
+      <div id="tabs"></div>
+      <div id="stage">
+        <div id="welcome">
+          <h1>DEEP IDE</h1>
+          <div>محرر داخل مشروعك — اكتب، شغّل، وعاين بدون ما تفتح VS Code</div>
+          <div class="acts">
+            <button class="btn p" id="wNewFile">ملف جديد</button>
+            <button class="btn" id="wNewPage">صفحة جديدة</button>
+            <button class="btn" id="wOpen">فتح ملف (Ctrl+P)</button>
+            <a class="btn" href="/settings">الإعدادات</a>
+          </div>
+          <div class="keys">
+            <span>لوحة الأوامر</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></span>
+            <span>حفظ</span><span><kbd>Ctrl</kbd>+<kbd>S</kbd></span>
+            <span>تشغيل</span><span><kbd>F5</kbd></span>
+            <span>بحث / استبدال</span><span><kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>H</kbd></span>
+            <span>تعليق سطر</span><span><kbd>Ctrl</kbd>+<kbd>/</kbd></span>
+            <span>نقل سطر</span><span><kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd></span>
+          </div>
+          <div id="recent"></div>
+        </div>
+
+        <div id="editor">
+          <div id="cbody"><div id="inner">
+            <div id="gutter"><pre id="gnums"></pre></div>
+            <div id="codewrap">
+              <div id="curline"></div><div id="fmark"></div>
+              <pre id="hl" aria-hidden="true"></pre>
+              <textarea id="ta" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off"></textarea>
+              <span id="meas" style="position:absolute;visibility:hidden;white-space:pre;font:var(--fs) var(--mono)"></span>
+            </div>
+          </div></div>
+        </div>
+        <div id="viewer"></div>
+
+        <div id="find">
+          <div class="fr"><input id="fq" placeholder="بحث" spellcheck="false">
+            <button class="tg" id="fCase" title="حالة الأحرف">Aa</button>
+            <span class="cnt" id="fcnt"></span>
+            <button class="ibtn" id="fPrev" title="السابق (Shift+Enter)">↑</button>
+            <button class="ibtn" id="fNext" title="التالي (Enter)">↓</button>
+            <button class="ibtn" id="fX" title="إغلاق (Esc)">✕</button></div>
+          <div class="fr"><input id="fr" placeholder="استبدال" spellcheck="false">
+            <button class="ibtn" id="fRep" title="استبدال">⇄</button>
+            <button class="tb" id="fAll" style="height:22px;padding:0 8px">الكل</button></div>
+        </div>
+      </div>
+
+      <div class="rz rz-h" id="rzH"></div>
+      <div id="panel">
+        <div id="ptabs">
+          <button class="pt on" data-p="out">المخرجات</button>
+          <button class="pt" data-p="term">الطرفية</button>
+          <button class="pt" data-p="prev">معاينة</button>
+          <span class="grow"></span>
+          <button class="ibtn" id="pClear" title="مسح">🗑</button>
+          <button class="ibtn" id="pMax" title="تكبير/تصغير">⤢</button>
+          <button class="ibtn" id="pClose" title="إغلاق">✕</button>
+        </div>
+        <div class="pp on" id="p-out"><div id="out"></div></div>
+        <div class="pp" id="p-term"><div id="term"></div>
+          <div id="termin"><span class="pr" id="tprompt">$</span><input id="tcmd" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="اكتب أمر (help)"></div></div>
+        <div class="pp" id="p-prev">
+          <div id="pvbar"><button class="ibtn" id="pvReload" title="إعادة تحميل">↻</button><input id="pvUrl" readonly><a class="tb" id="pvOpen" target="_blank" rel="noopener">فتح في تبويب ↗</a><a class="tb" id="pvPage" target="_blank" rel="noopener" style="display:none"></a></div>
+          <iframe id="pv" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin" title="معاينة"></iframe></div>
+      </div>
+    </section>
+  </div>
+
+  <footer id="status">
+    <span class="si" id="sConn"><span class="dot"></span>&nbsp;متصل</span>
+    <span class="si" id="sRoot">DEEP DIBO</span>
+    <span class="si" id="sState"></span>
+    <span class="gap"></span>
+    <span class="si btn" id="sPos">Ln 1, Col 1</span>
+    <span class="si" id="sTab">Spaces: 2</span>
+    <span class="si" id="sEnc">UTF-8</span>
+    <span class="si" id="sEol">LF</span>
+    <span class="si btn" id="sLang">Plain Text</span>
+  </footer>
+</div>
+
+<div id="ov"></div>
+<div id="ctx"></div>
+<div id="toast"></div>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const enc = encodeURIComponent;
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const J = (method, body) => ({ method, body: JSON.stringify(body) });
+const join = (a, b) => (a ? a + "/" : "") + b;
+const parentOf = p => p.includes("/") ? p.slice(0, p.lastIndexOf("/")) : "";
+const baseName = p => p.slice(p.lastIndexOf("/") + 1);
+const extOf = p => { const n = baseName(p); const i = n.lastIndexOf("."); return i > 0 ? n.slice(i + 1).toLowerCase() : (n.startsWith(".") ? n.slice(1).toLowerCase() : ""); };
+
+/* ================= API / toast ================= */
+async function api(url, opt = {}) {
+  const r = await fetch(url, { credentials: "same-origin", ...opt, headers: { ...(opt.body ? { "Content-Type": "application/json" } : {}), ...(opt.headers || {}) } });
+  let d = {};
+  try { d = await r.json(); } catch { /* not json */ }
+  if (r.status === 401) { location.href = "/"; throw new Error("انتهت الجلسة"); }
+  if (!r.ok) { const e = new Error(d.error || `HTTP ${r.status}`); e.status = r.status; e.data = d; throw e; }
+  return d;
+}
+let toastT;
+function toast(msg, err = false) {
+  const t = $("toast"); t.textContent = msg; t.className = "on" + (err ? " err" : "");
+  clearTimeout(toastT); toastT = setTimeout(() => (t.className = ""), err ? 4200 : 2400);
+}
+const fail = e => toast(e.message || String(e), true);
+
+/* ================= state ================= */
+let S = { allowWrite: true, allowDelete: true, allowRun: true, editor: { fontSize: 14, tabSize: 2, lineNumbers: true, autoSave: false, theme: "dark" } };
+const docs = new Map();
+let order = [], active = null;
+const UI_KEY = "dd-ide-ui-v1";
+const ui = (() => { try { return JSON.parse(localStorage.getItem(UI_KEY)) || {}; } catch { return {}; } })();
+const saveUI = () => { try { localStorage.setItem(UI_KEY, JSON.stringify({ ...ui, tabs: order, active, open: [...tree.open], sw: $("sidebar").offsetWidth, ph: $("panel").offsetHeight })); } catch { /* ignore */ } };
+
+/* ================= language / highlight ================= */
+const EXT = { js: "js", mjs: "js", cjs: "js", jsx: "js", ts: "js", tsx: "js", json: "json", html: "html", htm: "html", xml: "html", svg: "html", css: "css", scss: "css", py: "py", md: "md", sh: "sh", bat: "sh", env: "sh", yml: "sh", yaml: "sh", ini: "sh", toml: "sh" };
+const LNAME = { js: "JavaScript", json: "JSON", html: "HTML", css: "CSS", py: "Python", md: "Markdown", sh: "Shell / Config", txt: "Plain Text" };
+const langOf = p => EXT[extOf(p)] || "txt";
+const mk = rules => ({ names: rules.map(r => r[0]), re: new RegExp(rules.map(r => "(" + r[1] + ")").join("|"), "gm") });
+const STR = `"(?:\\\\.|[^"\\\\\\n])*(?:"|$)|'(?:\\\\.|[^'\\\\\\n])*(?:'|$)`;
+const L = {
+  js: mk([["c", "\\/\\*[\\s\\S]*?(?:\\*\\/|$)|\\/\\/[^\\n]*"], ["s", "`(?:\\\\[\\s\\S]|[^`\\\\])*(?:`|$)|" + STR],
+    ["n", "\\b(?:0[xX][\\da-fA-F]+|\\d+\\.?\\d*(?:[eE][+-]?\\d+)?)\\b"],
+    ["k", "\\b(?:const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|new|class|extends|import|export|from|default|async|await|try|catch|finally|throw|typeof|instanceof|in|of|this|super|static|yield|delete|void|interface|type|enum|implements)\\b"],
+    ["ty", "\\b(?:true|false|null|undefined|NaN|Infinity)\\b"], ["f", "\\b[A-Za-z_$][\\w$]*(?=\\s*\\()"]]),
+  json: mk([["a", '"(?:\\\\.|[^"\\\\\\n])*"(?=\\s*:)'], ["s", '"(?:\\\\.|[^"\\\\\\n])*(?:"|$)'], ["n", "-?\\b\\d+\\.?\\d*(?:[eE][+-]?\\d+)?\\b"], ["k", "\\b(?:true|false|null)\\b"]]),
+  css: mk([["c", "\\/\\*[\\s\\S]*?(?:\\*\\/|$)"], ["s", STR], ["k", "@[\\w-]+"], ["n", "#[\\da-fA-F]{3,8}\\b|-?\\b\\d+\\.?\\d*(?:px|em|rem|%|vh|vw|s|ms|deg|fr)?\\b"],
+    ["a", "--[\\w-]+|[\\w-]+(?=\\s*:(?!:))"], ["sel", "[.#][\\w-]+|::?[\\w-]+"], ["f", "[\\w-]+(?=\\()"]]),
+  py: mk([["c", "#[^\\n]*"], ["s", `(?:"""[\\s\\S]*?(?:"""|$)|'''[\\s\\S]*?(?:'''|$))|` + STR],
+    ["n", "\\b\\d+\\.?\\d*(?:[eE][+-]?\\d+)?\\b"],
+    ["k", "\\b(?:def|class|return|if|elif|else|for|while|in|not|and|or|is|import|from|as|with|try|except|finally|raise|pass|break|continue|lambda|yield|global|nonlocal|assert|del|async|await)\\b"],
+    ["ty", "\\b(?:True|False|None|self)\\b"], ["t", "@[\\w.]+"], ["f", "\\b[A-Za-z_]\\w*(?=\\s*\\()"]]),
+  md: mk([["k", "```[\\s\\S]*?(?:```|$)"], ["h", "^#{1,6} [^\\n]*"], ["b", "\\*\\*[^*\\n]+\\*\\*"], ["s", "`[^`\\n]+`"], ["a", "\\[[^\\]\\n]*\\]\\([^)\\n]*\\)"], ["f", "^\\s*(?:[-*+]|\\d+\\.)\\s"], ["c", "^>[^\\n]*"]]),
+  sh: mk([["c", "#[^\\n]*"], ["s", STR], ["n", "\\b\\d+\\b"], ["a", "^[ \\t]*[\\w.-]+(?=\\s*[=:])"], ["k", "\\b(?:if|then|else|fi|for|do|done|while|case|esac|function|echo|export|set|exit)\\b"]]),
+};
+function hlWith(Lg, src) {
+  let out = "", last = 0, m; Lg.re.lastIndex = 0;
+  while ((m = Lg.re.exec(src))) {
+    if (m[0] === "") { Lg.re.lastIndex++; continue; }
+    if (m.index > last) out += esc(src.slice(last, m.index));
+    let k = 1; while (k < m.length && m[k] === undefined) k++;
+    out += `<span class="t-${Lg.names[k - 1]}">${esc(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(src.slice(last));
+}
+function hlTag(t) {
+  if (!t) return "";
+  const m = /^(<\/?)([A-Za-z][\w:-]*)([\s\S]*?)(\/?>?)$/.exec(t);
+  if (!m) return esc(t);
+  const s = m[3]; let a = "", last = 0, x; const r = /([^\s=\/]+)(\s*=\s*)?("[^"]*"?|'[^']*'?|[^\s"'>=]+)?/g;
+  while ((x = r.exec(s))) {
+    if (x.index > last) a += esc(s.slice(last, x.index));
+    a += `<span class="t-a">${esc(x[1])}</span>`;
+    if (x[2]) a += esc(x[2]);
+    if (x[3]) a += `<span class="t-s">${esc(x[3])}</span>`;
+    last = x.index + x[0].length; if (!x[0]) r.lastIndex++;
+  }
+  a += esc(s.slice(last));
+  return `<span class="t-p">${esc(m[1])}</span><span class="t-t">${esc(m[2])}</span>${a}<span class="t-p">${esc(m[4])}</span>`;
+}
+function hlHTML(src) {
+  const re = /<!--[\s\S]*?(?:-->|$)|(<script\b[^>]*>)([\s\S]*?)(<\/script\s*>|$)|(<style\b[^>]*>)([\s\S]*?)(<\/style\s*>|$)|<\/?[A-Za-z][^>]*>?|&#?\w+;/gi;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    if (m.index > last) out += esc(src.slice(last, m.index));
+    const t = m[0];
+    if (t.startsWith("<!--")) out += `<span class="t-c">${esc(t)}</span>`;
+    else if (m[1] !== undefined) out += hlTag(m[1]) + hlWith(L.js, m[2]) + hlTag(m[3]);
+    else if (m[4] !== undefined) out += hlTag(m[4]) + hlWith(L.css, m[5]) + hlTag(m[6]);
+    else if (t[0] === "&") out += `<span class="t-n">${esc(t)}</span>`;
+    else out += hlTag(t);
+    last = m.index + t.length; if (!t.length) re.lastIndex++;
+  }
+  return out + esc(src.slice(last));
+}
+function highlight(src, lang) {
+  if (src.length > 350000) return esc(src);
+  if (lang === "html") return hlHTML(src);
+  return L[lang] ? hlWith(L[lang], src) : esc(src);
+}
+
+/* ================= editor core ================= */
+const ta = $("ta"), hl = $("hl"), gnums = $("gnums"), cbody = $("cbody"), curline = $("curline"), fmark = $("fmark");
+let LH = 22, CW = 8.4, lastLines = 0, hlRaf = 0;
+const PADT = 8, PADL = 6;
+const cur = () => (active ? docs.get(active) : null);
+const isDirty = d => d && d.kind === "text" && d.content !== d.saved;
+
+function measure() {
+  const m = $("meas"); m.textContent = "M".repeat(100); CW = m.getBoundingClientRect().width / 100 || 8.4;
+  LH = parseFloat(getComputedStyle(ta).lineHeight) || 22;
+}
+function applySettings() {
+  const e = S.editor;
+  document.documentElement.dataset.theme = e.theme;
+  document.documentElement.style.setProperty("--fs", e.fontSize + "px");
+  document.documentElement.style.setProperty("--lh", Math.round(e.fontSize * 1.6) + "px");
+  document.documentElement.style.setProperty("--tab", e.tabSize);
+  $("gutter").classList.toggle("off", !e.lineNumbers);
+  $("sTab").textContent = "Spaces: " + e.tabSize;
+  requestAnimationFrame(() => { measure(); updateCaret(); });
+}
+function refresh() {
+  const d = cur(); if (!d || d.kind !== "text") return;
+  const v = ta.value;
+  hl.innerHTML = highlight(v, d.lang) + "\n";
+  let n = 1; for (let i = v.indexOf("\n"); i >= 0; i = v.indexOf("\n", i + 1)) n++;
+  if (n !== lastLines) { lastLines = n; let s = ""; for (let i = 1; i <= n; i++) s += i + "\n"; gnums.textContent = s; }
+}
+function scheduleRefresh() { if (!hlRaf) hlRaf = requestAnimationFrame(() => { hlRaf = 0; refresh(); }); }
+function posOf(idx) {
+  const v = ta.value; let line = 1, ls = 0;
+  for (let i = v.indexOf("\n"); i >= 0 && i < idx; i = v.indexOf("\n", i + 1)) { line++; ls = i + 1; }
+  return { line, col: idx - ls, ls };
+}
+function visCol(text, col) { let v = 0; const t = S.editor.tabSize; for (let i = 0; i < col && i < text.length; i++) v += text[i] === "\t" ? t - (v % t) : 1; return v; }
+function lineEnd(ls) { const e = ta.value.indexOf("\n", ls); return e < 0 ? ta.value.length : e; }
+function pxOf(idx) {
+  const p = posOf(idx); const lt = ta.value.slice(p.ls, lineEnd(p.ls));
+  return { top: PADT + (p.line - 1) * LH, left: PADL + visCol(lt, p.col) * CW, line: p.line, col: p.col, ls: p.ls };
+}
+function reveal(idx, center = false) {
+  const p = pxOf(idx), gw = $("gutter").offsetWidth, vh = cbody.clientHeight, vw = cbody.clientWidth, x = gw + p.left;
+  if (center) cbody.scrollTop = Math.max(0, p.top - vh / 2);
+  else if (p.top < cbody.scrollTop) cbody.scrollTop = p.top;
+  else if (p.top + LH * 2 > cbody.scrollTop + vh) cbody.scrollTop = p.top + LH * 2 - vh;
+  if (x < cbody.scrollLeft + gw + 10) cbody.scrollLeft = Math.max(0, x - gw - 60);
+  else if (x > cbody.scrollLeft + vw - 40) cbody.scrollLeft = x - vw + 80;
+}
+function updateCaret(doReveal = false) {
+  const d = cur(); if (!d || d.kind !== "text") return;
+  const s = ta.selectionStart, p = posOf(s);
+  curline.style.top = (PADT + (p.line - 1) * LH) + "px";
+  let extra = ""; if (ta.selectionEnd > s) extra = ` (${ta.selectionEnd - s} محدد)`;
+  $("sPos").textContent = `Ln ${p.line}, Col ${p.col + 1}${extra}`;
+  if (doReveal) reveal(ta.selectionEnd === s ? s : ta.selectionEnd);
+}
+function onInput() {
+  const d = cur(); if (!d || d.kind !== "text") return;
+  d.content = ta.value; scheduleRefresh(); updateCaret(true); renderTabs(true); updateStatus();
+  if (S.editor.autoSave && S.allowWrite && !d.readOnly) { clearTimeout(d.auto); d.auto = setTimeout(() => saveDoc(d, { silent: true }), 1200); }
+  if (findOpen()) runFind(false);
+}
+function replaceRange(s, e, text, selS, selE) {
+  ta.focus(); ta.setSelectionRange(s, e);
+  let ok = false;
+  try { ok = text === "" ? (s === e ? true : document.execCommand("delete")) : document.execCommand("insertText", false, text); } catch { ok = false; }
+  if (!ok) { ta.setRangeText(text, s, e, "end"); onInput(); }
+  if (selS != null) ta.setSelectionRange(selS, selE == null ? selS : selE);
+  updateCaret(true);
+}
+const unit = () => " ".repeat(S.editor.tabSize);
+function selLines() {
+  const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
+  const a = v.lastIndexOf("\n", s - 1) + 1;
+  let b = v.indexOf("\n", e > s && v[e - 1] === "\n" ? e - 1 : e); if (b < 0) b = v.length;
+  return [a, b];
+}
+function indentLines(out) {
+  const v = ta.value, [a, b] = selLines(), s = ta.selectionStart, e = ta.selectionEnd, u = unit();
+  const lines = v.slice(a, b).split("\n"); let first = 0, total = 0;
+  const res = lines.map((ln, i) => {
+    if (!out) { total += u.length; if (i === 0) first = u.length; return u + ln; }
+    const m = ln.startsWith("\t") ? 1 : (ln.match(/^ */)[0].length >= u.length ? u.length : ln.match(/^ */)[0].length);
+    total -= m; if (i === 0) first = -m; return ln.slice(m);
+  });
+  replaceRange(a, b, res.join("\n"), Math.max(a, s + first), Math.max(a, e + total));
+}
+function COMMENT(lang) { return { js: ["//", ""], py: ["#", ""], sh: ["#", ""], css: ["/*", "*/"], html: ["<!--", "-->"] }[lang] || null; }
+function toggleComment() {
+  const d = cur(); if (!d) return; const c = COMMENT(d.lang); if (!c) return toast("لا يوجد تعليق لهذا النوع");
+  const v = ta.value, [a, b] = selLines(), lines = v.slice(a, b).split("\n");
+  const nonEmpty = lines.filter(l => l.trim());
+  const isC = l => { const t = l.trim(); return t.startsWith(c[0]) && (!c[1] || t.endsWith(c[1])); };
+  const allC = nonEmpty.length && nonEmpty.every(isC);
+  const minInd = Math.min(...nonEmpty.map(l => l.match(/^[ \t]*/)[0].length), 1e9);
+  const out = lines.map(l => {
+    if (!l.trim()) return l;
+    if (allC) { let t = l.replace(c[0] + " ", "").replace(c[0], ""); if (c[1]) t = t.replace(/ ?(\*\/|-->)\s*$/, ""); return t; }
+    return l.slice(0, minInd) + c[0] + " " + l.slice(minInd) + (c[1] ? " " + c[1] : "");
+  });
+  const txt = out.join("\n"); replaceRange(a, b, txt, a, a + txt.length);
+}
+function moveLines(dir) {
+  const v = ta.value, [a, b] = selLines(), s = ta.selectionStart, e = ta.selectionEnd, block = v.slice(a, b);
+  if (dir < 0) {
+    if (a === 0) return; const ps = v.lastIndexOf("\n", a - 2) + 1, prev = v.slice(ps, a - 1), sh = prev.length + 1;
+    replaceRange(ps, b, block + "\n" + prev, s - sh, e - sh);
+  } else {
+    if (b >= v.length) return; let ne = v.indexOf("\n", b + 1); if (ne < 0) ne = v.length; const next = v.slice(b + 1, ne), sh = next.length + 1;
+    replaceRange(a, ne, next + "\n" + block, s + sh, e + sh);
+  }
+}
+function copyLines(dir) {
+  const v = ta.value, [a, b] = selLines(), s = ta.selectionStart, e = ta.selectionEnd, block = v.slice(a, b);
+  replaceRange(b, b, "\n" + block, dir > 0 ? s + block.length + 1 : s, dir > 0 ? e + block.length + 1 : e);
+}
+function deleteLine() {
+  const v = ta.value, [a, b] = selLines();
+  if (b < v.length) replaceRange(a, b + 1, "", a); else if (a > 0) replaceRange(a - 1, b, "", a - 1); else replaceRange(a, b, "", a);
+}
+function smartEnter() {
+  const d = cur(), v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
+  const ls = v.lastIndexOf("\n", s - 1) + 1, line = v.slice(ls, s), ind = line.match(/^[ \t]*/)[0];
+  const before = v[s - 1], after = v[e], u = unit();
+  const opens = /[{(\[]\s*$/.test(line) || (d.lang === "py" && /:\s*$/.test(line));
+  const pair = (before === "{" && after === "}") || (before === "(" && after === ")") || (before === "[" && after === "]") || (before === ">" && after === "<" && v[e + 1] === "/");
+  if (pair) { const t = "\n" + ind + u + "\n" + ind; return replaceRange(s, e, t, s + 1 + ind.length + u.length); }
+  const t = "\n" + ind + (opens ? u : ""); replaceRange(s, e, t, s + t.length);
+}
+const CLOSE = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'", "`": "`" };
+function handlePair(ev) {
+  const d = cur(), ch = ev.key, v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
+  const quote = ch === '"' || ch === "'" || ch === "`";
+  if (quote && (d.lang === "md" || d.lang === "txt")) return false;
+  if (ch === "'" && d.lang === "txt") return false;
+  const closers = ")]}\"'`";
+  if (s !== e && CLOSE[ch]) { ev.preventDefault(); const sel = v.slice(s, e); replaceRange(s, e, ch + sel + CLOSE[ch], s + 1, e + 1); return true; }
+  if (s === e && closers.includes(ch) && v[s] === ch && (!quote || true)) { ev.preventDefault(); ta.setSelectionRange(s + 1, s + 1); updateCaret(true); return true; }
+  if (s === e && CLOSE[ch]) {
+    const prev = v[s - 1] || "", next = v[s] || "", word = /[\w$]/;
+    if (quote && (word.test(prev) || word.test(next))) return false;
+    if (!quote && next && !/[\s)\]};,.>]/.test(next)) return false;
+    ev.preventDefault(); replaceRange(s, s, ch + CLOSE[ch], s + 1); return true;
+  }
+  return false;
+}
+ta.addEventListener("input", onInput);
+ta.addEventListener("keydown", ev => {
+  const d = cur(); if (!d || d.readOnly || ev.isComposing) return;
+  const mod = ev.ctrlKey || ev.metaKey, s = ta.selectionStart, e = ta.selectionEnd, v = ta.value;
+  if (ev.key === "Tab" && !mod && !ev.altKey) { ev.preventDefault(); if (ev.shiftKey) indentLines(true); else if (s === e) replaceRange(s, e, unit(), s + unit().length); else indentLines(false); return; }
+  if (ev.key === "Enter" && !mod && !ev.shiftKey && !ev.altKey) { ev.preventDefault(); smartEnter(); return; }
+  if (mod && ev.key === "/") { ev.preventDefault(); toggleComment(); return; }
+  if (ev.altKey && !mod && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) { ev.preventDefault(); (ev.shiftKey ? copyLines : moveLines)(ev.key === "ArrowUp" ? -1 : 1); return; }
+  if (mod && ev.shiftKey && ev.key.toLowerCase() === "k") { ev.preventDefault(); deleteLine(); return; }
+  if (ev.key === "Backspace" && s === e && s > 0 && CLOSE[v[s - 1]] === v[s] && !mod) { ev.preventDefault(); replaceRange(s - 1, s + 1, "", s - 1); return; }
+  if (!mod && !ev.altKey && ev.key.length === 1 && CLOSE_CHARS.has(ev.key)) handlePair(ev);
+});
+const CLOSE_CHARS = new Set(["(", "[", "{", '"', "'", "`", ")", "]", "}"]);
+for (const t of ["keyup", "mouseup", "focus"]) ta.addEventListener(t, ev => updateCaret(t === "keyup" && /^(Arrow|Page|Home|End)/.test(ev.key)));
+ta.addEventListener("click", () => updateCaret());
+ta.addEventListener("blur", () => { const d = cur(); if (d && S.editor.autoSave && isDirty(d) && S.allowWrite) saveDoc(d, { silent: true }); });
+
+/* ================= documents / tabs ================= */
+function makeDoc(f) {
+  const d = { path: f.path, name: baseName(f.path), lang: langOf(f.path), mtime: f.mtime, core: !!f.core, sel: [0, 0], scroll: [0, 0], size: f.size };
+  if (f.tooLarge) { d.kind = "msg"; d.msg = `الملف كبير (${(f.size / 1024).toFixed(0)}KB) وأكبر من حد المحرر (${f.limitKB}KB).\nيمكنك رفع الحد من صفحة الإعدادات.`; }
+  else if (f.binary) { if (f.image) { d.kind = "image"; } else { d.kind = "msg"; d.msg = "ملف ثنائي — لا يمكن عرضه كنص."; } }
+  else {
+    d.kind = "text"; d.content = d.saved = f.content; d.eol = f.eol || "LF";
+    d.readOnly = !!f.readOnly || !S.allowWrite || /^\.dd_backups\//.test(f.path);
+  }
+  return d;
+}
+async function openFile(path, o = {}) {
+  try {
+    let d = docs.get(path);
+    if (!d) { const f = await api("/api/ide/file?path=" + enc(path)); d = makeDoc(f); docs.set(path, d); order.push(path); }
+    activate(path);
+    if (o.line) gotoLine(o.line, o.col || 1);
+    pushRecent(path);
+  } catch (e) { fail(e); }
+}
+function activate(path) {
+  const prev = cur();
+  if (prev && prev.kind === "text") { prev.sel = [ta.selectionStart, ta.selectionEnd]; prev.scroll = [cbody.scrollLeft, cbody.scrollTop]; }
+  active = path; const d = cur();
+  $("welcome").style.display = d ? "none" : "flex";
+  $("editor").classList.toggle("on", !!d && d.kind === "text");
+  const vw = $("viewer"); vw.classList.toggle("on", !!d && d.kind !== "text");
+  if (d && d.kind !== "text") {
+    vw.innerHTML = d.kind === "image" ? `<img src="/api/ide/raw?path=${enc(d.path)}" alt="">` : `<div style="white-space:pre-wrap;line-height:1.9">${esc(d.msg)}</div>`;
+    vw.innerHTML += `<div style="direction:ltr;font:12px var(--mono)">${esc(d.path)} · ${(d.size / 1024).toFixed(1)}KB</div>`;
+  }
+  if (d && d.kind === "text") {
+    ta.readOnly = !!d.readOnly; ta.value = d.content; lastLines = 0; refresh();
+    ta.setSelectionRange(d.sel[0], d.sel[1]); cbody.scrollLeft = d.scroll[0]; cbody.scrollTop = d.scroll[1];
+    updateCaret(); if (!matchMedia("(hover:none)").matches) ta.focus({ preventScroll: true });
+    if (findOpen()) runFind(false);
+  }
+  renderTabs(); updateStatus(); markTree(); saveUI();
+}
+function renderTabs(light) {
+  const el = $("tabs");
+  if (light && el.children.length === order.length) {
+    order.forEach((p, i) => { const d = docs.get(p), t = el.children[i]; if (t) t.classList.toggle("dirty", isDirty(d)); });
+    return;
+  }
+  el.innerHTML = "";
+  for (const p of order) {
+    const d = docs.get(p), t = document.createElement("div");
+    t.className = "tab" + (p === active ? " active" : "") + (isDirty(d) ? " dirty" : "") + (d.core ? " core" : "");
+    t.title = p; t.innerHTML = `<span class="fi ${d.lang}">${langBadge(d.lang, p)}</span><span class="nm">${esc(d.name)}</span><button class="x" title="إغلاق">×</button>`;
+    t.addEventListener("click", ev => { if (ev.target.closest(".x")) closeTab(p); else activate(p); });
+    t.addEventListener("auxclick", ev => { if (ev.button === 1) closeTab(p); });
+    el.appendChild(t);
+  }
+  const a = el.querySelector(".tab.active"); if (a) a.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+const langBadge = (l, p) => ({ js: "JS", json: "{}", html: "<>", css: "#", py: "PY", md: "MD", sh: "$", txt: "≡" }[l] || "≡");
+async function closeTab(path, force = false) {
+  const d = docs.get(path); if (!d) return;
+  if (!force && isDirty(d)) {
+    const r = await dialog({ title: "تغييرات غير محفوظة", message: `الملف «${d.name}» فيه تغييرات لم تُحفظ.`, ok: "حفظ وإغلاق", extra: "تجاهل" });
+    if (r === null) return;
+    if (r.__extra) { /* discard */ } else if (!(await saveDoc(d))) return;
+  }
+  const i = order.indexOf(path); order.splice(i, 1); docs.delete(path); clearTimeout(d.auto);
+  if (active === path) { const n = order[Math.min(i, order.length - 1)]; if (n) activate(n); else { active = null; activate(null); } }
+  else { renderTabs(); saveUI(); }
+}
+function updateStatus() {
+  const d = cur();
+  $("title").textContent = d ? `${d.path}${isDirty(d) ? " ●" : ""} — DEEP IDE` : "DEEP IDE";
+  document.title = (d ? d.name + (isDirty(d) ? " ●" : "") + " — " : "") + "IDE - DEEP OS";
+  $("sLang").textContent = d && d.kind === "text" ? LNAME[d.lang] : "—";
+  $("sEol").textContent = d && d.eol ? d.eol : "";
+  $("sState").textContent = !d ? "" : d.kind !== "text" ? "" : d.readOnly ? "🔒 قراءة فقط" : d.core ? "⚙ ملف نواة" : isDirty(d) ? "● غير محفوظ" : "✓ محفوظ";
+  if (!d || d.kind !== "text") $("sPos").textContent = "";
+}
+async function putDoc(d, o) {
+  const content = d.content;
+  try {
+    const r = await api("/api/ide/file", J("PUT", { path: d.path, content, eol: d.eol, mtime: d.mtime, force: !!o.force }));
+    d.saved = content; d.mtime = r.mtime; renderTabs(true); updateStatus();
+    if (!o.silent) toast(d.core && /\.js$/.test(d.path) ? "تم الحفظ — أعد تشغيل الخادم لتطبيق التغيير" : "تم الحفظ ✓");
+    if (!$("panel").classList.contains("hidden") && $("p-prev").classList.contains("on")) pvReload();
+    return true;
+  } catch (e) {
+    if (e.status === 409 && e.data && e.data.conflict) return "conflict";
+    fail(e); return false;
+  }
+}
+async function saveDoc(d, o = {}) {
+  if (!d || d.kind !== "text") return false;
+  while (d.saving) { try { await d.saving; } catch { /* ignore */ } }   // حفظ واحد في كل مرة لكل ملف
+  if (d.readOnly) { toast("الملف للقراءة فقط", true); return false; }
+  if (!isDirty(d) && !o.force) return true;
+  const p = putDoc(d, o); d.saving = p;
+  let r; try { r = await p; } finally { d.saving = null; }
+  if (r === "conflict") {
+    const c = await dialog({ title: "تعارض في الملف", message: "الملف تغيّر على القرص بعد فتحه (ربما من الطرفية أو من مكان آخر).\nهل تريد استبداله بنسختك؟", ok: "استبدال", danger: true });
+    return c ? saveDoc(d, { ...o, force: true }) : false;
+  }
+  return r;
+}
+async function saveAll() { let n = 0; for (const d of docs.values()) if (isDirty(d) && !d.readOnly) { if (await saveDoc(d, { silent: true })) n++; } toast(n ? `تم حفظ ${n} ملف` : "لا توجد تغييرات"); }
+function pushRecent(p) { ui.recent = [p, ...(ui.recent || []).filter(x => x !== p)].slice(0, 6); saveUI(); renderRecent(); }
+function renderRecent() {
+  const el = $("recent"); el.innerHTML = "";
+  for (const p of ui.recent || []) { const a = document.createElement("a"); a.textContent = p; a.onclick = () => openFile(p); el.appendChild(a); }
+}
+
+/* ================= overlays: dialog + picker ================= */
+const ov = $("ov");
+function closeOv() { ov.className = ""; ov.innerHTML = ""; ov.onclick = null; if (cur() && cur().kind === "text") ta.focus({ preventScroll: true }); }
+function dialog({ title, message = "", fields = [], ok = "موافق", danger = false, extra = "" }) {
+  return new Promise(res => {
+    ov.innerHTML = `<div class="box"><form class="dlg"><h3>${esc(title)}</h3>${message ? `<div class="msg">${esc(message)}</div>` : ""}${fields.map((f, i) =>
+      `<label>${esc(f.label)}${f.type === "select" ? `<select data-k="${f.key}">${f.options.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join("")}</select>` : `<input data-k="${f.key}" value="${esc(f.value || "")}" placeholder="${esc(f.placeholder || "")}" spellcheck="false" autocomplete="off">`}</label>`).join("")}
+      <div class="bt"><button class="btn ${danger ? "d" : "p"}" type="submit">${esc(ok)}</button>${extra ? `<button type="button" class="btn" data-x="1">${esc(extra)}</button>` : ""}<button type="button" class="btn" data-c="1">إلغاء</button></div></form></div>`;
+    ov.className = "on";
+    const form = ov.querySelector("form"), done = v => { closeOv(); res(v); };
+    form.onsubmit = e => { e.preventDefault(); const o = {}; form.querySelectorAll("[data-k]").forEach(i => (o[i.dataset.k] = i.value)); done(o); };
+    form.querySelector("[data-c]").onclick = () => done(null);
+    const x = form.querySelector("[data-x]"); if (x) x.onclick = () => done({ __extra: true });
+    ov.onmousedown = e => { if (e.target === ov) done(null); };
+    form.onkeydown = e => { if (e.key === "Escape") done(null); };
+    const f = form.querySelector("input,select"); if (f) { f.focus(); if (f.select && f.dataset.k) { const dot = f.value.lastIndexOf("."); f.setSelectionRange(f.value.lastIndexOf("/") + 1, dot > f.value.lastIndexOf("/") + 1 ? dot : f.value.length); } } else form.querySelector("button").focus();
+  });
+}
+function fuzzy(q, s) {
+  q = q.toLowerCase(); s = s.toLowerCase(); if (!q) return 1;
+  let i = 0, score = 0, last = -2;
+  for (let j = 0; j < s.length && i < q.length; j++) if (s[j] === q[i]) { score += (j === last + 1 ? 3 : 1) + (j === 0 || "/._- ".includes(s[j - 1]) ? 4 : 0); last = j; i++; }
+  return i === q.length ? score - s.length * 0.01 : 0;
+}
+function pick({ placeholder, items }) {
+  ov.innerHTML = `<div class="box"><input class="q" placeholder="${esc(placeholder)}" spellcheck="false" autocomplete="off"><div class="list"></div></div>`;
+  ov.className = "on";
+  const q = ov.querySelector("input"), list = ov.querySelector(".list"); let shown = [], sel = 0;
+  const draw = () => {
+    shown = items.map(it => [fuzzy(q.value, it.label + " " + (it.detail || "")), it]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 80).map(x => x[1]);
+    sel = Math.min(sel, Math.max(0, shown.length - 1));
+    list.innerHTML = shown.map((it, i) => `<div class="it${i === sel ? " on" : ""}" data-i="${i}"><span>${esc(it.label)}</span>${it.hint ? `<span class="h">${esc(it.hint)}</span>` : ""}<span class="d">${esc(it.detail || "")}</span></div>`).join("") || `<div class="empty">لا نتائج</div>`;
+    const on = list.querySelector(".on"); if (on) on.scrollIntoView({ block: "nearest" });
+  };
+  const run = i => { const it = shown[i]; if (!it) return; closeOv(); setTimeout(() => it.run(), 0); };
+  q.oninput = () => { sel = 0; draw(); };
+  q.onkeydown = e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(sel + 1, shown.length - 1); draw(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(sel - 1, 0); draw(); }
+    else if (e.key === "Enter") { e.preventDefault(); run(sel); }
+    else if (e.key === "Escape") closeOv();
+  };
+  list.onclick = e => { const it = e.target.closest(".it"); if (it) run(+it.dataset.i); };
+  ov.onmousedown = e => { if (e.target === ov) closeOv(); };
+  draw(); q.focus();
+}
+
+/* ================= explorer ================= */
+const tree = { cache: new Map(), open: new Set(ui.open || [""]), sel: "" };
+tree.open.add("");
+async function loadDir(p) { const d = await api("/api/ide/tree?path=" + enc(p)); tree.cache.set(p, d.entries); return d.entries; }
+async function refreshTree() {
+  for (const p of [...tree.open]) { try { await loadDir(p); } catch { tree.open.delete(p); tree.cache.delete(p); } }
+  renderTree();
+}
+function renderTree() {
+  const el = $("tree"); el.innerHTML = "";
+  const build = (dir, depth) => {
+    for (const en of tree.cache.get(dir) || []) {
+      const row = document.createElement("div"); row.className = "row" + (en.path === tree.sel ? " sel" : ""); row.dataset.path = en.path; row.dataset.type = en.type;
+      row.style.paddingLeft = (6 + depth * 12) + "px"; row.title = en.path;
+      const isDir = en.type === "dir", open = tree.open.has(en.path), l = langOf(en.name);
+      row.innerHTML = `<span class="twisty">${isDir ? (open ? "▾" : "▸") : ""}</span><span class="fi ${isDir ? "dir" : l}">${isDir ? (open ? "📂" : "📁") : langBadge(l)}</span><span class="nm${en.name.startsWith(".") ? " dim" : ""}">${esc(en.name)}</span><button class="more" title="المزيد">⋯</button>`;
+      row.onclick = ev => { if (ev.target.closest(".more")) return ctxMenu(ev, en); tree.sel = en.path; isDir ? toggleDir(en.path) : openFile(en.path); markTree(); };
+      row.oncontextmenu = ev => { ev.preventDefault(); ctxMenu(ev, en); };
+      el.appendChild(row);
+      if (isDir && open) build(en.path, depth + 1);
+    }
+  };
+  build("", 0);
+  if (!(tree.cache.get("") || []).length) el.innerHTML = `<div class="empty">المجلد فارغ. اضغط ＋ لإنشاء ملف.</div>`;
+  markTree();
+}
+function markTree() {
+  document.querySelectorAll("#tree .row").forEach(r => r.classList.toggle("sel", r.dataset.path === (active || tree.sel)));
+}
+async function toggleDir(p) {
+  if (tree.open.has(p)) tree.open.delete(p); else { try { if (!tree.cache.has(p)) await loadDir(p); tree.open.add(p); } catch (e) { return fail(e); } }
+  renderTree(); saveUI();
+}
+async function revealPath(p) {
+  const parts = p.split("/"); parts.pop(); let cur_ = "";
+  for (const part of parts) { cur_ = join(cur_, part); tree.open.add(cur_); }
+  for (const d of ["", ...[...tree.open]]) { try { await loadDir(d); } catch { tree.open.delete(d); } }
+  renderTree();
+}
+function ctxMenu(ev, en) {
+  const dir = en.type === "dir", run = !dir && /\.(js|mjs|cjs|py)$/i.test(en.name), prev = !dir && /\.html?$/i.test(en.name);
+  const items = [];
+  if (dir) items.push(["ملف جديد هنا", () => newEntry(en.path, "file")], ["مجلد جديد هنا", () => newEntry(en.path, "dir")], ["-"]);
+  else { items.push(["فتح", () => openFile(en.path)]); if (run) items.push(["▶ تشغيل", () => runPath(en.path)]); if (prev) items.push(["معاينة", () => openPreview(en.path)]); items.push(["النسخ الاحتياطية…", () => showBackups(en.path)], ["-"]); }
+  items.push(["إعادة تسمية / نقل", () => renameEntry(en)], ["حذف", () => deleteEntry(en)], ["-"], ["نسخ المسار", () => { navigator.clipboard && navigator.clipboard.writeText(en.path); toast("تم نسخ المسار"); }]);
+  showCtx(ev.clientX, ev.clientY, items);
+}
+function showCtx(x, y, items) {
+  const c = $("ctx"); c.innerHTML = "";
+  for (const it of items) { if (it[0] === "-") { c.appendChild(document.createElement("hr")); continue; } const d = document.createElement("div"); d.textContent = it[0]; d.onclick = () => { hideCtx(); it[1](); }; c.appendChild(d); }
+  c.className = "on"; const w = c.offsetWidth, h = c.offsetHeight;
+  c.style.left = Math.min(x, innerWidth - w - 6) + "px"; c.style.top = Math.min(y, innerHeight - h - 6) + "px";
+}
+const hideCtx = () => ($("ctx").className = "");
+document.addEventListener("click", hideCtx); document.addEventListener("scroll", hideCtx, true);
+async function newEntry(dir, type) {
+  if (!dir) dir = tree.sel && tree.cache.has(tree.sel) ? tree.sel : (tree.sel ? parentOf(tree.sel) : "");
+  const v = await dialog({ title: type === "dir" ? "مجلد جديد" : "ملف جديد", fields: [{ key: "name", label: "الاسم (ممكن تكتب مسار مثل js/app.js)", value: dir ? dir + "/" : "" }], ok: "إنشاء" });
+  if (!v || !v.name.trim()) return;
+  const p = v.name.trim().replace(/^\/+/, "");
+  try {
+    await api("/api/ide/create", J("POST", { path: p, type }));
+    await revealPath(p); tree.sel = p; markTree();
+    if (type === "file") openFile(p); else { tree.open.add(p); await loadDir(p); renderTree(); }
+  } catch (e) { fail(e); }
+}
+async function renameEntry(en) {
+  const v = await dialog({ title: "إعادة تسمية / نقل", fields: [{ key: "to", label: "المسار الجديد", value: en.path }], ok: "تطبيق" });
+  if (!v || !v.to.trim() || v.to.trim() === en.path) return;
+  const to = v.to.trim().replace(/^\/+/, "");
+  try {
+    await api("/api/ide/rename", J("POST", { from: en.path, to }));
+    for (const p of [...order]) {
+      if (p === en.path || p.startsWith(en.path + "/")) {
+        const np = to + p.slice(en.path.length), d = docs.get(p); docs.delete(p);
+        d.path = np; d.name = baseName(np); d.lang = langOf(np); docs.set(np, d); order[order.indexOf(p)] = np; if (active === p) active = np;
+      }
+    }
+    if (tree.open.has(en.path)) { tree.open.delete(en.path); tree.open.add(to); }
+    tree.cache.clear(); await revealPath(to); renderTabs(); updateStatus(); toast("تم");
+    if (active) activate(active);
+  } catch (e) { fail(e); }
+}
+async function deleteEntry(en) {
+  const r = await dialog({ title: "حذف", message: `حذف «${en.path}»؟\nسيُنقل إلى .dd_backups/_trash ويمكن استرجاعه يدوياً.`, ok: "حذف", danger: true });
+  if (!r) return;
+  try {
+    await api("/api/ide/file?path=" + enc(en.path), { method: "DELETE" });
+    for (const p of [...order]) if (p === en.path || p.startsWith(en.path + "/")) await closeTab(p, true);
+    tree.cache.clear(); await refreshTree(); toast("تم الحذف");
+  } catch (e) { fail(e); }
+}
+async function showBackups(path) {
+  try {
+    const r = await api("/api/ide/backups?path=" + enc(path));
+    if (!r.backups.length) return toast("لا توجد نسخ احتياطية لهذا الملف");
+    pick({ placeholder: "اختر نسخة احتياطية لعرضها…", items: r.backups.map(b => { const n = b.name.replace(".bak", ""); return { label: `${n.slice(0, 4)}-${n.slice(4, 6)}-${n.slice(6, 8)} ${n.slice(8, 10)}:${n.slice(10, 12)}:${n.slice(12, 14)}`, detail: path, run: () => openFile(b.path) }; }) });
+  } catch (e) { fail(e); }
+}
+async function restoreBackup() {
+  const d = cur(); const m = d && /^\.dd_backups\/(.+)\/\d{14}\.bak$/.exec(d.path);
+  if (!m) return toast("افتح نسخة احتياطية أولاً (من قائمة الملف ← النسخ الاحتياطية)", true);
+  const r = await dialog({ title: "استعادة نسخة", message: `استبدال «${m[1]}» بمحتوى هذه النسخة؟\n(يُحفظ نسخة احتياطية من الحالي أيضاً)`, ok: "استعادة", danger: true });
+  if (!r) return;
+  try { await api("/api/ide/file", J("PUT", { path: m[1], content: d.content, eol: d.content.includes("\r\n") ? "CRLF" : "LF", force: true })); const o = docs.get(m[1]); if (o) await closeTab(m[1], true); await openFile(m[1]); toast("تمت الاستعادة"); } catch (e) { fail(e); }
+}
+
+/* ================= search ================= */
+let sT;
+async function doSearch() {
+  const q = $("sq").value; const res = $("sres");
+  if (!q) { res.innerHTML = `<div class="empty">اكتب كلمة للبحث داخل كل ملفات المشروع.</div>`; return; }
+  try {
+    const r = await api(`/api/ide/search?q=${enc(q)}&case=${$("sCase").classList.contains("on") ? 1 : 0}&regex=${$("sRx").classList.contains("on") ? 1 : 0}`);
+    const g = {}; r.results.forEach(x => (g[x.path] = g[x.path] || []).push(x));
+    const paths = Object.keys(g); res.innerHTML = "";
+    if (!paths.length) { res.innerHTML = `<div class="empty">لا نتائج.</div>`; return; }
+    for (const p of paths) {
+      const f = document.createElement("div"); f.className = "sf"; f.innerHTML = `<span>${esc(baseName(p))}</span><small>${esc(parentOf(p))} · ${g[p].length}</small>`; f.onclick = () => openFile(p); res.appendChild(f);
+      for (const x of g[p]) { const l = document.createElement("div"); l.className = "sl"; l.innerHTML = `<b>${x.line}</b>  ${esc(x.text)}`; l.onclick = () => openFile(x.path, { line: x.line, col: x.col }); res.appendChild(l); }
+    }
+    if (r.truncated) res.insertAdjacentHTML("beforeend", `<div class="empty">تم عرض أول 300 نتيجة فقط — ضيّق البحث.</div>`);
+  } catch (e) { res.innerHTML = `<div class="empty l-err">${esc(e.message)}</div>`; }
+}
+$("sq").oninput = () => { clearTimeout(sT); sT = setTimeout(doSearch, 350); };
+$("sq").onkeydown = e => { if (e.key === "Enter") { clearTimeout(sT); doSearch(); } };
+for (const id of ["sCase", "sRx"]) $(id).onclick = () => { $(id).classList.toggle("on"); doSearch(); };
+
+/* ================= pages ================= */
+async function loadPages() {
+  const el = $("plist");
+  try {
+    const r = await api("/api/ide/pages"); el.innerHTML = "";
+    for (const p of r.pages) {
+      const row = document.createElement("div"); row.className = "pg";
+      row.innerHTML = `<span class="nm">/${esc(p.name)}</span>${p.core ? `<span class="tag">أساسية</span>` : ""}${p.exists ? "" : `<span class="tag" title="لا يوجد templates/${esc(p.name)}.html">بدون ملف</span>`}`;
+      const mkBtn = (t, title, fn) => { const b = document.createElement("button"); b.className = "ibtn"; b.textContent = t; b.title = title; b.onclick = fn; row.appendChild(b); };
+      if (p.exists) mkBtn("✎", "تعديل الملف", () => openFile(p.file));
+      mkBtn("↗", "فتح الصفحة", () => window.open("/" + p.name, "_blank"));
+      if (!p.core) mkBtn("🗑", "حذف الصفحة", async () => { const r2 = await dialog({ title: "حذف صفحة", message: `حذف الصفحة /${p.name} وملفها؟`, ok: "حذف", danger: true }); if (!r2) return; try { await api("/api/ide/page/" + enc(p.name), { method: "DELETE" }); const f = docs.get(p.file); if (f) await closeTab(p.file, true); toast("تم حذف الصفحة"); loadPages(); tree.cache.clear(); refreshTree(); } catch (e) { fail(e); } });
+      el.appendChild(row);
+    }
+  } catch (e) { el.innerHTML = `<div class="empty l-err">${esc(e.message)}</div>`; }
+}
+async function newPage() {
+  const v = await dialog({ title: "صفحة جديدة", fields: [
+    { key: "name", label: "اسم الصفحة (إنجليزي بدون مسافات) — هتتفتح على /الاسم", value: "", placeholder: "reports" },
+    { key: "template", label: "القالب", type: "select", options: [["os", "قالب DEEP OS (قائمة التنقل + style.css)"], ["empty", "HTML فارغ"]] }], ok: "إنشاء" });
+  if (!v || !v.name.trim()) return;
+  try {
+    const r = await api("/api/ide/page", J("POST", { name: v.name.trim(), template: v.template }));
+    toast(`تم إنشاء الصفحة ${r.url}`); tree.cache.clear(); await revealPath(r.file); loadPages(); openFile(r.file);
+  } catch (e) { fail(e); }
+}
+
+/* ================= run / output / terminal / preview ================= */
+const out = $("out"), term = $("term");
+function line(box, text, cls) { const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = text; box.appendChild(d); box.scrollTop = box.scrollHeight; }
+function showPanel(p) {
+  $("panel").classList.remove("hidden");
+  document.querySelectorAll(".pt").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  document.querySelectorAll(".pp").forEach(x => x.classList.toggle("on", x.id === "p-" + p));
+  if (p === "term") setTimeout(() => $("tcmd").focus(), 0);
+  saveUI();
+}
+document.querySelectorAll(".pt").forEach(b => (b.onclick = () => showPanel(b.dataset.p)));
+$("pClose").onclick = () => $("panel").classList.add("hidden");
+$("pClear").onclick = () => { const on = document.querySelector(".pp.on").id; if (on === "p-out") out.innerHTML = ""; if (on === "p-term") term.innerHTML = ""; };
+$("pMax").onclick = () => { const p = $("panel"); p.style.height = p.offsetHeight > innerHeight * 0.5 ? "240px" : Math.round(innerHeight * 0.65) + "px"; };
+async function runPath(path) {
+  showPanel("out");
+  line(out, `▶ ${path}`, "l-cmd");
+  try {
+    const r = await api("/api/ide/run", J("POST", { path }));
+    if (r.stdout) line(out, r.stdout.replace(/\n$/, ""));
+    if (r.stderr) line(out, r.stderr.replace(/\n$/, ""), "l-err");
+    if (r.timedOut) line(out, `⏱ أُوقف التنفيذ بعد ${r.timeoutSec} ثانية (المهلة قابلة للتعديل من الإعدادات)`, "l-err");
+    else line(out, `[${r.cmd} · exit ${r.code} · ${r.ms}ms]`, r.ok ? "l-ok" : "l-err");
+  } catch (e) { line(out, "✖ " + e.message, "l-err"); }
+}
+async function runActive() {
+  const d = cur(); if (!d) return toast("افتح ملف أولاً", true);
+  if (d.kind !== "text") return toast("هذا النوع لا يُشغَّل", true);
+  const ext = extOf(d.path);
+  if (!["js", "mjs", "cjs", "py", "html", "htm"].includes(ext)) return toast("التشغيل متاح لـ js / py / html فقط", true);
+  if (isDirty(d) && !d.readOnly && !(await saveDoc(d, { silent: true }))) return;
+  if (ext === "html" || ext === "htm") openPreview(d.path); else runPath(d.path);
+}
+let termHist = [], hi = 0, cwd = "/";
+async function termRun(cmd) {
+  line(term, `${cwd} $ ${cmd}`, "l-cmd");
+  try {
+    const r = await api("/api/terminal", J("POST", { command: cmd }));
+    for (const l of r.output || []) { if (l === "__CLEAR__") term.innerHTML = ""; else if (l !== "__EXIT__") line(term, String(l)); }
+    if (r.cwd) { cwd = r.cwd; $("tprompt").textContent = cwd + " $"; }
+  } catch (e) { line(term, "✖ " + e.message, "l-err"); }
+}
+$("tcmd").onkeydown = e => {
+  const i = $("tcmd");
+  if (e.key === "Enter") { const c = i.value.trim(); i.value = ""; if (c) { termHist.push(c); hi = termHist.length; } termRun(c); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); if (hi > 0) i.value = termHist[--hi] || ""; }
+  else if (e.key === "ArrowDown") { e.preventDefault(); i.value = hi < termHist.length - 1 ? termHist[++hi] : (hi = termHist.length, ""); }
+};
+let pvPath = "";
+function pvUrl(p) { return "/api/ide/preview/" + p.split("/").map(enc).join("/"); }
+function openPreview(p) {
+  pvPath = p; showPanel("prev"); pvReload();
+  const m = /^templates\/([A-Za-z][\w-]*)\.html$/.exec(p), a = $("pvPage");
+  if (m) { a.style.display = ""; a.textContent = "الصفحة الحقيقية /" + m[1] + " ↗"; a.href = "/" + m[1]; } else a.style.display = "none";
+}
+function pvReload() { if (!pvPath) return; const u = pvUrl(pvPath); $("pv").src = u + "?t=" + Date.now(); $("pvUrl").value = u; $("pvOpen").href = u; }
+$("pvReload").onclick = pvReload;
+
+/* ================= find / replace / goto ================= */
+const findOpen = () => $("find").classList.contains("on");
+let fm = [], fi = -1;
+function runFind(jump) {
+  const q = $("fq").value, d = cur(); fm = []; fi = -1;
+  if (!d || d.kind !== "text" || !q) { $("fcnt").textContent = ""; fmark.style.display = "none"; return; }
+  const cs = $("fCase").classList.contains("on"), hay = cs ? ta.value : ta.value.toLowerCase(), nd = cs ? q : q.toLowerCase();
+  for (let i = hay.indexOf(nd); i >= 0 && fm.length < 5000; i = hay.indexOf(nd, i + Math.max(1, nd.length))) fm.push(i);
+  if (fm.length) { const s = ta.selectionStart; fi = Math.max(0, fm.findIndex(x => x >= s)); if (fm.findIndex(x => x >= s) < 0) fi = 0; }
+  $("fcnt").textContent = fm.length ? `${fi + 1}/${fm.length}` : "0";
+  if (jump && fm.length) showMatch(); else if (!fm.length) fmark.style.display = "none";
+}
+function showMatch() {
+  if (fi < 0 || !fm.length) return; const idx = fm[fi], len = $("fq").value.length, p = pxOf(idx);
+  fmark.style.display = "block"; fmark.style.top = p.top + "px"; fmark.style.left = p.left + "px"; fmark.style.width = Math.max(len * CW, 4) + "px";
+  ta.setSelectionRange(idx, idx + len); reveal(idx, true); $("fcnt").textContent = `${fi + 1}/${fm.length}`; updateCaret();
+}
+function stepFind(dir) { if (!fm.length) return runFind(true); fi = (fi + dir + fm.length) % fm.length; showMatch(); }
+function openFind(rep) {
+  if (!cur() || cur().kind !== "text") return;
+  $("find").classList.add("on"); const s = ta.value.slice(ta.selectionStart, ta.selectionEnd);
+  if (s && !s.includes("\n")) $("fq").value = s;
+  $("fq").focus(); $("fq").select(); runFind(true); if (rep) $("fr").focus();
+}
+function closeFind() { $("find").classList.remove("on"); fmark.style.display = "none"; if (cur() && cur().kind === "text") ta.focus(); }
+$("fq").oninput = () => runFind(true);
+$("fq").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); stepFind(e.shiftKey ? -1 : 1); } else if (e.key === "Escape") closeFind(); };
+$("fr").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); replaceOne(); } else if (e.key === "Escape") closeFind(); };
+$("fNext").onclick = () => stepFind(1); $("fPrev").onclick = () => stepFind(-1); $("fX").onclick = closeFind;
+$("fCase").onclick = () => { $("fCase").classList.toggle("on"); runFind(true); };
+function replaceOne() {
+  const d = cur(); if (!d || d.readOnly || !fm.length) return; const q = $("fq").value, r = $("fr").value;
+  const idx = fm[fi]; replaceRange(idx, idx + q.length, r, idx + r.length); runFind(true);
+}
+function replaceAll() {
+  const d = cur(); if (!d || d.readOnly || !fm.length) return; const q = $("fq").value, r = $("fr").value, cs = $("fCase").classList.contains("on");
+  const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), cs ? "g" : "gi"), n = fm.length;
+  ta.focus(); ta.select(); document.execCommand("insertText", false, ta.value.replace(rx, () => r)); ta.setSelectionRange(0, 0); runFind(false); toast(`تم استبدال ${n}`);
+}
+$("fRep").onclick = replaceOne; $("fAll").onclick = replaceAll;
+async function gotoLinePrompt() {
+  const d = cur(); if (!d || d.kind !== "text") return;
+  const v = await dialog({ title: "الذهاب إلى سطر", fields: [{ key: "n", label: "رقم السطر", value: "" }], ok: "اذهب" });
+  if (v && +v.n > 0) gotoLine(+v.n, 1);
+}
+function gotoLine(n, c = 1) {
+  const v = ta.value; let idx = 0;
+  for (let i = 1; i < n; i++) { const nx = v.indexOf("\n", idx); if (nx < 0) break; idx = nx + 1; }
+  idx = Math.min(idx + c - 1, lineEnd(idx)); ta.focus(); ta.setSelectionRange(idx, idx); reveal(idx, true); updateCaret();
+}
+
+/* ================= commands ================= */
+async function setEditor(k, v) {
+  S.editor[k] = v; applySettings();
+  try { await api("/api/ide/settings", J("PUT", { editor: { [k]: v } })); } catch (e) { fail(e); }
+}
+function formatJSON() {
+  const d = cur(); if (!d || d.lang !== "json" || d.readOnly) return toast("متاح لملفات JSON فقط", true);
+  try { const t = JSON.stringify(JSON.parse(ta.value), null, S.editor.tabSize) + "\n"; replaceRange(0, ta.value.length, t, 0); toast("تم التنسيق"); } catch (e) { toast("JSON غير صالح: " + e.message, true); }
+}
+async function quickOpen() {
+  try { const r = await api("/api/ide/files"); pick({ placeholder: "اكتب اسم الملف…", items: r.files.map(f => ({ label: baseName(f), detail: parentOf(f), run: () => openFile(f) })) }); } catch (e) { fail(e); }
+}
+function toggleSidebar(view) {
+  const sb = $("sidebar");
+  if (view) {
+    const same = !sb.classList.contains("hidden") && document.querySelector(`.view.on`).id === "v-" + view;
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + view));
+    document.querySelectorAll(".ab[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === view));
+    if (same) sb.classList.add("hidden"); else sb.classList.remove("hidden");
+    if (view === "pages") loadPages(); if (view === "search") $("sq").focus();
+  } else sb.classList.toggle("hidden");
+}
+const COMMANDS = [
+  { label: "فتح ملف…", hint: "Ctrl+P", run: quickOpen },
+  { label: "حفظ", hint: "Ctrl+S", run: () => saveDoc(cur(), { force: false }) },
+  { label: "حفظ الكل", run: saveAll },
+  { label: "تشغيل الملف الحالي", hint: "F5", run: runActive },
+  { label: "ملف جديد", run: () => newEntry("", "file") },
+  { label: "مجلد جديد", run: () => newEntry("", "dir") },
+  { label: "صفحة جديدة (تُسجَّل كمسار في النظام)", run: newPage },
+  { label: "إغلاق التبويب الحالي", hint: "Alt+W", run: () => active && closeTab(active) },
+  { label: "إغلاق كل التبويبات", run: async () => { for (const p of [...order]) await closeTab(p); } },
+  { label: "بحث في المشروع", hint: "Ctrl+Shift+F", run: () => toggleSidebar("search") },
+  { label: "بحث في الملف", hint: "Ctrl+F", run: () => openFind(false) },
+  { label: "استبدال في الملف", hint: "Ctrl+H", run: () => openFind(true) },
+  { label: "الذهاب إلى سطر…", hint: "Ctrl+G", run: gotoLinePrompt },
+  { label: "تعليق/إلغاء تعليق السطر", hint: "Ctrl+/", run: toggleComment },
+  { label: "تنسيق JSON", run: formatJSON },
+  { label: "إظهار/إخفاء الشريط الجانبي", hint: "Ctrl+B", run: () => toggleSidebar() },
+  { label: "إظهار/إخفاء اللوحة السفلية", hint: "Ctrl+J", run: () => $("panel").classList.toggle("hidden") },
+  { label: "فتح الطرفية", hint: "Ctrl+`", run: () => showPanel("term") },
+  { label: "إعادة تحميل الملف من القرص", run: async () => { const d = cur(); if (!d) return; const p = d.path; await closeTab(p, true); openFile(p); } },
+  { label: "عرض النسخ الاحتياطية للملف الحالي", run: () => cur() && showBackups(cur().path) },
+  { label: "استعادة هذه النسخة الاحتياطية", run: restoreBackup },
+  { label: "السمة: داكن", run: () => setEditor("theme", "dark") },
+  { label: "السمة: فاتح", run: () => setEditor("theme", "light") },
+  { label: "السمة: تباين عالٍ", run: () => setEditor("theme", "hc") },
+  { label: "تكبير الخط", run: () => setEditor("fontSize", Math.min(28, S.editor.fontSize + 1)) },
+  { label: "تصغير الخط", run: () => setEditor("fontSize", Math.max(10, S.editor.fontSize - 1)) },
+  { label: "حجم التاب: 2 / 4", run: () => setEditor("tabSize", S.editor.tabSize === 2 ? 4 : 2) },
+  { label: "تبديل الحفظ التلقائي", run: () => { setEditor("autoSave", !S.editor.autoSave); toast("الحفظ التلقائي: " + (!S.editor.autoSave ? "مفعّل" : "متوقف")); } },
+  { label: "إظهار/إخفاء أرقام الأسطر", run: () => setEditor("lineNumbers", !S.editor.lineNumbers) },
+  { label: "فتح صفحة الإعدادات", run: () => (location.href = "/settings") },
+];
+const openPalette = () => pick({ placeholder: "اكتب أمراً…", items: COMMANDS.map(c => ({ ...c })) });
+
+/* ================= wiring ================= */
+$("bRun").onclick = runActive; $("bSave").onclick = () => saveDoc(cur()); $("bPal").onclick = openPalette;
+$("abTerm").onclick = () => showPanel("term");
+document.querySelectorAll(".ab[data-view]").forEach(b => (b.onclick = () => toggleSidebar(b.dataset.view)));
+$("tNewFile").onclick = () => newEntry("", "file"); $("tNewDir").onclick = () => newEntry("", "dir");
+$("tRefresh").onclick = async () => { tree.cache.clear(); await refreshTree(); toast("تم التحديث"); };
+$("tCollapse").onclick = () => { tree.open = new Set([""]); renderTree(); saveUI(); };
+$("pNew").onclick = newPage; $("pRefresh").onclick = loadPages;
+$("wNewFile").onclick = () => newEntry("", "file"); $("wNewPage").onclick = newPage; $("wOpen").onclick = quickOpen;
+$("sLang").onclick = () => { const d = cur(); if (d && d.kind === "text") pick({ placeholder: "اختر لغة…", items: Object.entries(LNAME).map(([k, v]) => ({ label: v, run: () => { d.lang = k; lastLines = 0; refresh(); updateStatus(); } })) }); };
+$("sPos").onclick = gotoLinePrompt;
+$("tree").addEventListener("contextmenu", e => { if (e.target.id === "tree") { e.preventDefault(); showCtx(e.clientX, e.clientY, [["ملف جديد", () => newEntry("", "file")], ["مجلد جديد", () => newEntry("", "dir")], ["تحديث", () => $("tRefresh").click()]]); } });
+
+document.addEventListener("keydown", e => {
+  const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (ov.classList.contains("on")) return;
+  if (mod && e.shiftKey && k === "p" || e.key === "F1") { e.preventDefault(); openPalette(); }
+  else if (mod && !e.shiftKey && k === "p") { e.preventDefault(); quickOpen(); }
+  else if (mod && k === "s") { e.preventDefault(); e.shiftKey ? saveAll() : saveDoc(cur()); }
+  else if (e.key === "F5" || (mod && e.key === "Enter")) { e.preventDefault(); runActive(); }
+  else if (mod && k === "f" && !e.shiftKey) { if (cur() && cur().kind === "text") { e.preventDefault(); openFind(false); } }
+  else if (mod && k === "h") { if (cur() && cur().kind === "text") { e.preventDefault(); openFind(true); } }
+  else if (mod && k === "g") { e.preventDefault(); gotoLinePrompt(); }
+  else if (mod && e.shiftKey && k === "f") { e.preventDefault(); toggleSidebar("search"); }
+  else if (mod && k === "b") { e.preventDefault(); toggleSidebar(); }
+  else if (mod && k === "j") { e.preventDefault(); $("panel").classList.toggle("hidden"); }
+  else if (mod && e.key === "`") { e.preventDefault(); showPanel("term"); }
+  else if (e.altKey && k === "w") { e.preventDefault(); if (active) closeTab(active); }
+  else if (e.key === "Escape") { hideCtx(); if (findOpen()) closeFind(); }
+});
+window.addEventListener("beforeunload", e => { if ([...docs.values()].some(isDirty)) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("resize", () => { measure(); });
+
+/* resizers */
+function drag(el, move) {
+  el.addEventListener("pointerdown", e => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add("drag"); const mv = ev => move(ev), up = () => { el.classList.remove("drag"); el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); saveUI(); }; el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); });
+}
+drag($("rzV"), ev => { $("sidebar").style.width = Math.max(160, Math.min(innerWidth * 0.7, ev.clientX - 48)) + "px"; });
+drag($("rzH"), ev => { const r = $("center").getBoundingClientRect(); $("panel").style.height = Math.max(60, Math.min(r.height - 120, r.bottom - ev.clientY)) + "px"; });
+
+/* connection ping */
+async function ping() {
+  try { await api("/api/ide/settings"); $("sConn").innerHTML = `<span class="dot"></span>&nbsp;متصل`; }
+  catch { $("sConn").innerHTML = `<span class="dot bad"></span>&nbsp;غير متصل`; }
+}
+
+/* ================= init ================= */
+(async function init() {
+  if (ui.sw) $("sidebar").style.width = ui.sw + "px";
+  if (ui.ph) $("panel").style.height = ui.ph + "px";
+  if (matchMedia("(max-width:800px)").matches) $("sidebar").classList.add("hidden");
+  try { const r = await api("/api/ide/settings"); S = { ...S, ...r.settings, editor: { ...S.editor, ...r.settings.editor } }; }
+  catch (e) { fail(e); }
+  applySettings(); renderRecent();
+  line(out, "DEEP IDE جاهز — F5 لتشغيل الملف الحالي، Ctrl+Shift+P لكل الأوامر.", "l-dim");
+  if (!S.allowWrite) line(out, "ملاحظة: الكتابة معطّلة من الإعدادات (وضع القراءة فقط).", "l-err");
+  if (!S.allowRun) line(out, "ملاحظة: تشغيل الأكواد معطّل من الإعدادات.", "l-err");
+  try { await loadDir(""); for (const p of [...tree.open]) if (p && !tree.cache.has(p)) { try { await loadDir(p); } catch { tree.open.delete(p); } } } catch (e) { fail(e); }
+  renderTree(); activate(null);
+  for (const p of ui.tabs || []) { try { const f = await api("/api/ide/file?path=" + enc(p)); docs.set(p, makeDoc(f)); order.push(p); } catch { /* الملف اتحذف */ } }
+  if (order.length) activate(order.includes(ui.active) ? ui.active : order[0]);
+  const op = new URLSearchParams(location.search).get("open");
+  if (op) { await openFile(op); await revealPath(op); history.replaceState(null, "", location.pathname); }
+  setInterval(ping, 20000);
+})();
+})();
+</script>
+</body>
+
+</html>

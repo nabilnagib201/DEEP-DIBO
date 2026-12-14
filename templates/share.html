@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>مشاركة الملفات - DEEP OS</title>
+    <link rel="stylesheet" href="/static/style.css?v=2">
+    <style>
+        .sh-card{color:var(--text,#e8eef5);background:var(--panel,#111a24);border:1px solid var(--line,#223041);border-radius:16px;padding:18px;margin-bottom:14px}
+        .sh-card h3{margin:0 0 12px;font-size:16px}
+        .sh-drop{border:2px dashed var(--line-strong,#2b3a4a);border-radius:16px;padding:38px 16px;text-align:center;cursor:pointer;transition:.15s;color:var(--muted,#8da0b3)}
+        .sh-drop:hover,.sh-drop.over{border-color:var(--accent,#ffd34d);background:#ffd34d10;color:var(--text,#e8eef5)}
+        .sh-drop b{display:block;font-size:20px;color:var(--text,#e8eef5);margin-bottom:6px}
+        .sh-opts{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+        .sh-opts label{display:flex;gap:6px;align-items:center;color:var(--muted,#8da0b3);font-size:13px}
+        .sh-in,.sh-sel{background:var(--bg-soft,#0c141c);border:1px solid var(--line-strong,#2b3a4a);color:var(--text,#e8eef5);border-radius:9px;padding:8px 10px;font:inherit}
+        .sh-sel{direction:ltr}
+        textarea.sh-in{width:100%;min-height:90px;resize:vertical;margin-top:8px}
+        .sh-btn{border:1px solid var(--line-strong,#2b3a4a);background:var(--panel-2,#16212d);color:var(--text,#e8eef5);border-radius:10px;padding:8px 14px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block}
+        .sh-btn:hover{border-color:var(--accent,#ffd34d)}
+        .sh-btn.p{background:var(--accent,#ffd34d);color:#08111a;font-weight:800;border-color:var(--accent,#ffd34d)}
+        .sh-btn.d{border-color:#e87882;color:#e87882}.sh-btn.sm{padding:4px 10px;font-size:13px;border-radius:8px}
+        .sh-q{display:grid;gap:8px}
+        .sh-qi{padding:10px 12px;border:1px solid var(--line,#223041);border-radius:12px}
+        .sh-qi .top{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+        .sh-qi .top b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left}
+        .sh-qi small{color:var(--muted,#8da0b3);white-space:nowrap}
+        .sh-bar{height:7px;border-radius:6px;background:#ffffff12;overflow:hidden;margin-top:7px}
+        .sh-bar i{display:block;height:100%;width:0;background:var(--accent,#ffd34d);transition:width .12s}
+        .sh-qi.ok .sh-bar i{background:#2fb383}.sh-qi.err .sh-bar i{background:#e87882}
+        .sh-item{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line,#223041);flex-wrap:wrap}
+        .sh-item:last-child{border-bottom:0}
+        .sh-ic{width:42px;height:42px;border-radius:11px;background:#ffd34d1c;color:var(--accent,#ffd34d);display:flex;align-items:center;justify-content:center;font:700 11px monospace;flex:none}
+        .sh-meta{flex:1;min-width:200px}
+        .sh-meta b{display:block;direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;word-break:break-all}
+        .sh-meta small{color:var(--muted,#8da0b3);font-size:12.5px}
+        .sh-act{display:flex;gap:6px;flex-wrap:wrap}
+        .sh-empty{padding:22px;text-align:center;color:var(--muted,#8da0b3)}
+        .sh-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+        .sh-note{color:var(--muted,#8da0b3);font-size:13px;line-height:1.8;margin:8px 0 0}
+    </style>
+</head>
+
+<body>
+    <nav class="os-unified-nav">
+        <a class="nav" href="/"><span>⌂</span><span>الرئيسية</span></a>
+        <a class="nav" href="/dashboard"><span>▦</span><span>لوحة التحكم</span></a>
+        <a class="nav" href="/terminal"><span>⌘</span><span>الطرفية</span></a>
+        <a class="nav" href="/files"><span>▣</span><span>الملفات</span></a>
+        <a class="nav" href="/share"><span>⇄</span><span>مشاركة الملفات</span></a>
+        <a class="nav" href="/IDE"><span>❮❯</span><span>IDE</span></a>
+        <a class="nav" href="/settings"><span>⚙</span><span>الإعدادات</span></a>
+    </nav>
+    <main class="main">
+        <header class="topbar"><h2>مشاركة الملفات</h2></header>
+
+        <section class="sh-card">
+            <div class="sh-drop" id="drop" tabindex="0">
+                <b>⇪ اسحب الملفات هنا</b>
+                أو اضغط للاختيار — أو الصق من الحافظة (Ctrl+V). الرفع يبدأ فوراً ويتم بالتوازي.
+            </div>
+            <input type="file" id="pick" multiple hidden>
+            <div class="sh-opts">
+                <label>صلاحية الرابط
+                    <select class="sh-sel" id="ttl" style="direction:rtl">
+                        <option value="3600">ساعة</option>
+                        <option value="86400" selected>24 ساعة</option>
+                        <option value="604800">7 أيام</option>
+                        <option value="0">بدون انتهاء</option>
+                    </select></label>
+                <label>عنوان الروابط
+                    <select class="sh-sel" id="base"></select></label>
+                <button class="sh-btn" id="txtToggle">✎ مشاركة نص</button>
+            </div>
+            <div id="txtBox" style="display:none">
+                <textarea class="sh-in" id="txt" placeholder="اكتب أو الصق نصاً/كوداً ليتحول لرابط…" spellcheck="false"></textarea>
+                <button class="sh-btn p sm" id="txtGo" style="margin-top:8px">مشاركة النص</button>
+            </div>
+            <p class="sh-note">الرابط يعمل لأي جهاز على نفس الشبكة بدون تسجيل دخول لكن يحتاج التوكن الطويل الموجود داخله، فلا تشاركه إلا مع من تثق به. حد الحجم للملف الواحد: <span id="maxmb">—</span>MB.</p>
+            <div class="sh-q" id="queue" style="margin-top:12px"></div>
+        </section>
+
+        <section class="sh-card">
+            <div class="sh-head"><h3 style="margin:0">الملفات المشاركة <span id="cnt" class="sh-note"></span></h3>
+                <button class="sh-btn sm" id="copyAll">نسخ كل الروابط</button></div>
+            <div id="list"></div>
+        </section>
+    </main>
+    <div id="toast" class="toast"></div>
+    <script src="/static/app.js?v=2"></script>
+    <script>
+    (() => {
+        const q = id => document.getElementById(id);
+        const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const say = (m, bad) => (typeof toast === "function" ? toast(m, bad ? "error" : "ok") : alert(m));
+        const size = n => n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GB" : n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : n >= 1024 ? (n / 1024).toFixed(0) + " KB" : n + " B";
+        const left = (exp, now) => { if (!exp) return "بدون انتهاء"; const s = Math.max(0, Math.round((exp - now) / 1000)); return s >= 86400 ? "ينتهي بعد " + Math.floor(s / 86400) + " يوم" : s >= 3600 ? "ينتهي بعد " + Math.floor(s / 3600) + " س" : "ينتهي بعد " + Math.max(1, Math.floor(s / 60)) + " د"; };
+        const ext = n => (n.includes(".") ? n.split(".").pop().slice(0, 4) : "FILE").toUpperCase();
+        let items = [], bases = [], skew = 0, MAXMB = 2048;
+
+        // نسخ يعمل حتى على http://192.168.x.x (الـ Clipboard API يحتاج https)
+        async function copy(text) {
+            try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch { }
+            const t = document.createElement("textarea"); t.value = text; t.style.cssText = "position:fixed;opacity:0;top:0"; document.body.appendChild(t); t.select();
+            let ok = false; try { ok = document.execCommand("copy"); } catch { } t.remove();
+            if (!ok) prompt("انسخ الرابط:", text); return ok;
+        }
+        const fullUrl = it => (q("base").value || location.origin) + it.url;
+
+        /* ---------- القائمة ---------- */
+        async function load() {
+            try {
+                const r = await fetch("/api/share/list", { credentials: "same-origin" });
+                if (r.status === 401) { location.href = "/"; return; }
+                const d = await r.json(); items = d.items; skew = d.now - Date.now(); MAXMB = d.maxMB; q("maxmb").textContent = MAXMB;
+                if (!bases.length) {
+                    bases = d.bases; const saved = localStorage.getItem("share-base");
+                    q("base").innerHTML = bases.map(b => `<option ${b === saved ? "selected" : ""}>${E(b)}</option>`).join("");
+                }
+                render();
+            } catch (e) { /* مؤقت */ }
+        }
+        function render() {
+            const now = Date.now() + skew;
+            q("cnt").textContent = items.length ? `(${items.length})` : "";
+            q("list").innerHTML = items.map(it => `<div class="sh-item">
+                <div class="sh-ic">${E(ext(it.name))}</div>
+                <div class="sh-meta"><b>${E(it.name)}</b><small>${size(it.size)} • ${left(it.expires, now)} • تنزيلات: ${it.downloads || 0}</small></div>
+                <div class="sh-act"><button class="sh-btn sm p" data-c="${it.id}">نسخ الرابط</button><a class="sh-btn sm" target="_blank" href="${E(it.url)}">فتح</a><button class="sh-btn sm d" data-d="${it.id}">حذف</button></div></div>`).join("")
+                || `<div class="sh-empty">لا توجد ملفات مشاركة. اسحب ملفاً للأعلى لتبدأ.</div>`;
+            q("list").querySelectorAll("[data-c]").forEach(b => b.onclick = async () => { const it = items.find(x => x.id === b.dataset.c); if (it && await copy(fullUrl(it))) say("تم نسخ الرابط ✓"); });
+            q("list").querySelectorAll("[data-d]").forEach(b => b.onclick = async () => {
+                if (!confirm("حذف الملف وإلغاء الرابط؟")) return;
+                const r = await fetch("/api/share/" + b.dataset.d, { method: "DELETE", credentials: "same-origin" });
+                if (r.ok) { say("تم الحذف"); load(); } else say("تعذّر الحذف", true);
+            });
+        }
+        q("base").onchange = () => localStorage.setItem("share-base", q("base").value);
+        q("copyAll").onclick = async () => { if (!items.length) return; if (await copy(items.map(fullUrl).join("\n"))) say("تم نسخ " + items.length + " رابط ✓"); };
+
+        /* ---------- الرفع: بالتوازي (3) مع سرعة وتقدّم ---------- */
+        const queue = [], MAXPAR = 3; let running = 0;
+        function enqueue(files) {
+            for (const f of files) {
+                if (!f.size) { say(f.name + ": ملف فارغ", true); continue; }
+                if (f.size > MAXMB * 1048576) { say(f.name + ": أكبر من " + MAXMB + "MB", true); continue; }
+                const row = document.createElement("div"); row.className = "sh-qi";
+                row.innerHTML = `<div class="top"><b>${E(f.name)}</b><small>في الانتظار…</small></div><div class="sh-bar"><i></i></div>`;
+                q("queue").prepend(row); queue.push({ f, row }); 
+            }
+            pump();
+        }
+        function pump() { while (running < MAXPAR && queue.length) { running++; send(queue.shift()).finally(() => { running--; pump(); }); } }
+        function send({ f, row }) {
+            return new Promise(res => {
+                const st = row.querySelector("small"), bar = row.querySelector("i");
+                const xhr = new XMLHttpRequest(); let t0 = Date.now(), l0 = 0, t1 = t0;
+                xhr.open("PUT", `/api/share/upload?name=${encodeURIComponent(f.name)}&ttl=${q("ttl").value}`);
+                xhr.setRequestHeader("Content-Type", "application/octet-stream");   // مهم: يمنع express.json من لمس الجسم
+                xhr.upload.onprogress = e => {
+                    const now = Date.now(); bar.style.width = (e.loaded / e.total * 100) + "%";
+                    if (now - t1 > 400) { const sp = (e.loaded - l0) / ((now - t1) / 1000); l0 = e.loaded; t1 = now; st.textContent = `${Math.round(e.loaded / e.total * 100)}% • ${size(sp)}/ث`; }
+                };
+                xhr.onload = () => {
+                    let d = {}; try { d = JSON.parse(xhr.responseText); } catch { }
+                    if (xhr.status === 200) {
+                        const sec = (Date.now() - t0) / 1000;
+                        row.classList.add("ok"); bar.style.width = "100%"; st.textContent = `تم ✓ ${size(f.size)} في ${sec.toFixed(1)}ث`;
+                        items.unshift(d); render(); load();
+                        setTimeout(() => row.remove(), 6000);
+                    } else { row.classList.add("err"); st.textContent = "فشل: " + (d.error || xhr.status); }
+                    res();
+                };
+                xhr.onerror = () => { row.classList.add("err"); st.textContent = "فشل الاتصال"; res(); };
+                xhr.send(f);
+            });
+        }
+
+        /* ---------- مدخلات الرفع ---------- */
+        const drop = q("drop");
+        drop.onclick = () => q("pick").click();
+        drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") q("pick").click(); };
+        q("pick").onchange = () => { enqueue([...q("pick").files]); q("pick").value = ""; };
+        ["dragenter", "dragover"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+        ["dragleave", "drop"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev === "drop" || e.target === document.documentElement) drop.classList.remove("over"); }));
+        document.addEventListener("drop", e => { if (e.dataTransfer && e.dataTransfer.files.length) enqueue([...e.dataTransfer.files]); });
+        document.addEventListener("paste", e => {
+            const fs = [...(e.clipboardData && e.clipboardData.files || [])];
+            if (fs.length) { e.preventDefault(); enqueue(fs.map((f, i) => f.name === "image.png" ? new File([f], `screenshot-${Date.now()}${i ? "-" + i : ""}.png`, { type: f.type }) : f)); }
+        });
+        q("txtToggle").onclick = () => { const b = q("txtBox"); b.style.display = b.style.display === "none" ? "block" : "none"; if (b.style.display === "block") q("txt").focus(); };
+        q("txtGo").onclick = () => {
+            const v = q("txt").value; if (!v.trim()) return say("اكتب نصاً أولاً", true);
+            enqueue([new File([v], `text-${new Date().toISOString().slice(11, 19).replace(/:/g, "")}.txt`, { type: "text/plain" })]); q("txt").value = ""; q("txtBox").style.display = "none";
+        };
+
+        load(); setInterval(load, 8000); setInterval(render, 30000);
+    })();
+    </script>
+</body>
+
+</html>

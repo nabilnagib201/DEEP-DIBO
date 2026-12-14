@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Password Attack Simulation</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        .attack-box {
+            padding: 25px;
+        }
+
+        .attack-box input {
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            margin: 10px 0;
+            padding: 12px;
+            box-sizing: border-box;
+        }
+
+        .attack-button {
+            margin-top: 15px;
+            padding: 12px 24px;
+            border: 1px solid #ff4d5e;
+            border-radius: 8px;
+            background: #161a22;
+            color: #ff5c6c;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .attack-button:hover {
+            background: #ff4d5e;
+            color: white;
+            box-shadow: 0 0 18px rgba(255, 77, 94, .35);
+        }
+
+        #output {
+            display: block;
+            margin-top: 20px;
+            padding: 15px;
+            min-height: 100px;
+            background: #0b0e13;
+            border: 1px solid #252b36;
+            border-radius: 8px;
+            color: #7cff9b;
+            font-family: monospace;
+            white-space: pre-wrap;
+            overflow: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="os-unified-nav">
+        <a class="nav" href="/"><span>⌂</span><span>الرئيسية</span></a>
+        <a class="nav" href="/dashboard"><span>▦</span><span>لوحة التحكم</span></a>
+        <a class="nav" href="/people"><span>◉</span><span>الأشخاص</span></a>
+        <a class="nav" href="/tasks"><span>✓</span><span>المهام</span></a>
+        <a class="nav" href="/assets"><span>◇</span><span>الأصول</span></a>
+        <a class="nav" href="/analysis"><span>◌</span><span>التحليل</span></a>
+        <a class="nav" href="/notes"><span>▤</span><span>الملاحظات</span></a>
+        <a class="nav" href="/logs"><span>≡</span><span>السجلات</span></a>
+        <a class="nav" href="/terminal"><span>⌘</span><span>الطرفية</span></a>
+        <a class="nav" href="/files"><span>▣</span><span>الملفات</span></a>
+        <a class="nav" href="/settings"><span>⚙</span><span>الإعدادات</span></a>
+        <a class="nav" href="/tshgi3"><span>⚡</span><span>أشياء تجعلك تستمر</span></a>
+        <a class="nav" href="/hub"><span>⌂</span><span>مركز التطبيقات</span></a>
+
+    </nav>
+
+    <div class="app">
+
+        <main class="main">
+
+            <header class="topbar">
+                <div>
+                    <span class="eyebrow">DD // LOCAL NODE</span>
+                    <h2>Password Attack</h2>
+                </div>
+
+                <span class="badge">SIMULATION / LOCAL</span>
+            </header>
+
+            <section class="panel terminal-panel attack-box">
+
+                <div class="section-kicker">
+                    LOCAL CONSOLE
+                </div>
+
+                <h3>Password Attack Simulation</h3>
+
+                <input type="text" id="nameInput" placeholder="Enter name...">
+
+                <input type="number" id="ageInput" placeholder="Enter age...">
+
+                <input type="text" id="nicknameInput" placeholder="Enter nickname...">
+
+                <input type="number" id="numberOfLoops" placeholder="Enter number of loops..." min="1" max="1000">
+
+                <button class="attack-button" id="attackButton" type="button">
+                    بدء المحاكاة
+                </button>
+
+                <p class="muted">
+                    This is a local educational simulation.
+                </p>
+
+                <div class="terminal-output">
+
+                    <div>
+                        DEEP DIBO PASSWORD SIMULATION v1.0
+                    </div>
+
+                    <div>
+                        Waiting for input...
+                    </div>
+
+                    <pre id="output"></pre>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="/static/scripts/pass_attack.js"></script>
+
+</body>
+
+</html>

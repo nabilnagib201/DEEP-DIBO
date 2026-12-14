@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>مدير الملفات - DEEP OS</title>
+    <link rel="stylesheet" href="/static/style.css?v=2">
+    <style>
+        .file-manager-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .tree-panel,
+        .content-panel {
+            background: #1e1e2e;
+            border-radius: 8px;
+            padding: 15px;
+            color: #cdd6f4;
+            min-height: 400px;
+        }
+
+        .file-tree,
+        .file-tree ul {
+            list-style-type: none;
+            padding-right: 12px;
+            margin: 0;
+        }
+
+        .file-tree details {
+            margin: 4px 0;
+        }
+
+        .file-tree summary,
+        .file-item {
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+        }
+
+        .file-tree summary:hover,
+        .file-item:hover {
+            background-color: #313244;
+        }
+
+        .file-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        .file-table th,
+        .file-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #313244;
+            font-size: 14px;
+        }
+
+        .file-table th {
+            color: #a6adc8;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            background: #89b4fa;
+            color: #11111b;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #b4befe;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #a6adc8;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="os-unified-nav">
+        <a class="nav" href="/"><span>⌂</span><span>الرئيسية</span></a>
+        <a class="nav" href="/dashboard"><span>▦</span><span>لوحة التحكم</span></a>
+        <a class="nav" href="/people"><span>◉</span><span>الأشخاص</span></a>
+        <a class="nav" href="/tasks"><span>✓</span><span>المهام</span></a>
+        <a class="nav" href="/assets"><span>◇</span><span>الأصول</span></a>
+        <a class="nav" href="/analysis"><span>◌</span><span>التحليل</span></a>
+        <a class="nav" href="/notes"><span>▤</span><span>الملاحظات</span></a>
+        <a class="nav" href="/logs"><span>≡</span><span>السجلات</span></a>
+        <a class="nav" href="/terminal"><span>⌘</span><span>الطرفية</span></a>
+        <a class="nav" href="/files"><span>▣</span><span>الملفات</span></a>
+        <a class="nav" href="/settings"><span>⚙</span><span>الإعدادات</span></a>
+        <a class="nav" href="/tshgi3"><span>⚡</span><span>أشياء تجعلك تستمر</span></a>
+        <a class="nav" href="/hub"><span>⌂</span><span>مركز التطبيقات</span></a>
+
+    </nav>
+    <main class="main">
+        <header class="topbar">
+            <h2>مدير الملفات</h2>
+        </header>
+
+        <section class="panel">
+            <div class="toolbar">
+                <div>
+                    <h3>استكشاف الملفات</h3>
+                    <p style="margin: 0; color: #a6adc8;">المسار الحالي: <code
+                            id="current-path">لم يتم تحديد مجلد</code></p>
+                </div>
+                <div>
+                    <button class="btn" id="open-folder-btn">📂 فتح مجلد حقيقي من الجهاز</button>
+                </div>
+            </div>
+
+            <div class="file-manager-container">
+                <!-- شجرة الملفات Side Tree -->
+                <aside class="tree-panel">
+                    <h4>شجرة المجلدات</h4>
+                    <div class="file-tree" id="tree-container">
+                        <p class="empty-state">اختر مجلداً لعرض الهيكل الشجري.</p>
+                    </div>
+                </aside>
+
+                <!-- جدول عرض التفاصيل -->
+                <section class="content-panel">
+                    <table class="file-table">
+                        <thead>
+                            <tr>
+                                <th>اسم الملف</th>
+                                <th>النوع</th>
+                                <th>الحجم</th>
+                                <th>تاريخ التعديل</th>
+                            </tr>
+                        </thead>
+                        <tbody id="files-table-body">
+                            <tr>
+                                <td colspan="4" class="empty-state">اضغط على زر "فتح مجلد حقيقي" لاستعراض ملفاتك.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const openFolderBtn = document.getElementById('open-folder-btn');
+        const treeContainer = document.getElementById('tree-container');
+        const tableBody = document.getElementById('files-table-body');
+        const currentPathEl = document.getElementById('current-path');
+
+        openFolderBtn.addEventListener('click', async () => {
+            try {
+                // فتح نافذة اختيار المجلد من جهاز المستخدم Real File System Access API
+                const dirHandle = await window.showDirectoryPicker();
+                currentPathEl.textContent = dirHandle.name;
+
+                // تفريغ المحتوى السابق
+                treeContainer.innerHTML = '';
+                tableBody.innerHTML = '';
+
+                // قراءة وبناء الشجرة والجدول
+                const treeUl = document.createElement('ul');
+                await buildDirectoryTree(dirHandle, treeUl, tableBody);
+                treeContainer.appendChild(treeUl);
+
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    alert('عذراً، متصفحك لا يدعم هذه الخاصية أو تم رفض الإذن.');
+                }
+            }
+        });
+
+        async function buildDirectoryTree(dirHandle, parentElement, tableContainer) {
+            for await (const entry of dirHandle.values()) {
+                if (entry.kind === 'directory') {
+                    const details = document.createElement('details');
+                    const summary = document.createElement('summary');
+                    summary.textContent = `📁 ${entry.name}`;
+                    details.appendChild(summary);
+
+                    const subUl = document.createElement('ul');
+                    details.appendChild(subUl);
+                    parentElement.appendChild(details);
+
+                    // إضافة للجدول
+                    addTableRow(entry.name, 'مجلد', '--', '--');
+
+                    // قراءة الفرع الداخلي
+                    await buildDirectoryTree(entry, subUl, tableContainer);
+                } else if (entry.kind === 'file') {
+                    const li = document.createElement('li');
+                    li.className = 'file-item';
+                    li.textContent = `📄 ${entry.name}`;
+                    parentElement.appendChild(li);
+
+                    // قراءة الحجم والتاريخ الحقيقي للملف
+                    const fileData = await entry.getFile();
+                    const size = (fileData.size / 1024).toFixed(1) + ' KB';
+                    const lastModified = new Date(fileData.lastModified).toLocaleString('ar-EG');
+
+                    addTableRow(entry.name, fileData.type || 'ملف', size, lastModified);
+                }
+            }
+        }
+
+        function addTableRow(name, type, size, date) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${name}</td>
+                <td>${type}</td>
+                <td>${size}</td>
+                <td>${date}</td>
+            `;
+            tableBody.appendChild(tr);
+        }
+    </script>
+</body>
+
+</html>

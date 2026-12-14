@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>الإعدادات - DEEP OS</title>
+    <link rel="stylesheet" href="/static/style.css?v=2">
+    <style>
+        .st-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+        .st-tab{border:1px solid var(--line-strong,#2b3a4a);background:var(--panel-2,#16212d);color:var(--text,#e8eef5);border-radius:10px;padding:9px 16px;cursor:pointer;transition:.2s;font:inherit}
+        .st-tab:hover{border-color:var(--accent,#ffd34d)}
+        .st-tab.on{background:var(--accent,#ffd34d);color:#08111a;border-color:var(--accent,#ffd34d);font-weight:800}
+        .st-sec{display:none}.st-sec.on{display:block}
+        .st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+        .st-card{color:var(--text,#e8eef5);background:var(--panel,#111a24);border:1px solid var(--line,#223041);border-radius:16px;padding:18px;min-width:0}
+        .st-card h3{margin:0 0 12px;font-size:16px}
+        .st-card p.hint,.st-hint{color:var(--muted,#8da0b3);font-size:13px;line-height:1.8;margin:4px 0 0}
+        .st-kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line,#223041);font-size:14px}
+        .st-kv:last-child{border-bottom:0}.st-kv b{direction:ltr;text-align:left;word-break:break-all}
+        .st-warn{border:1px solid #e8788266;background:#e8788214;color:#ffb3ba;border-radius:12px;padding:12px 14px;margin-bottom:12px;line-height:1.9;font-size:14px}
+        .st-warn code{direction:ltr;display:inline-block;background:#0004;padding:0 6px;border-radius:5px}
+        .st-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line,#223041)}
+        .st-row:last-of-type{border-bottom:0}
+        .st-row .t b{display:block;margin-bottom:3px}.st-row .t span{color:var(--muted,#8da0b3);font-size:13px;line-height:1.7}
+        .st-sw{position:relative;width:46px;height:26px;flex:none}
+        .st-sw input{opacity:0;width:100%;height:100%;position:absolute;inset:0;margin:0;cursor:pointer;z-index:2}
+        .st-sw i{position:absolute;inset:0;background:#3a4756;border-radius:20px;transition:.2s}
+        .st-sw i::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+        .st-sw input:checked+i{background:#2fb383}.st-sw input:checked+i::after{right:23px}
+        .st-in{background:var(--bg-soft,#0c141c);border:1px solid var(--line-strong,#2b3a4a);color:var(--text,#e8eef5);border-radius:9px;padding:8px 10px;font:inherit;width:130px;direction:ltr;text-align:left}
+        textarea.st-in{width:100%;min-height:110px;font-family:monospace;resize:vertical}
+        select.st-in{width:auto;min-width:150px}
+        .st-btn{border:1px solid var(--line-strong,#2b3a4a);background:var(--panel-2,#16212d);color:var(--text,#e8eef5);border-radius:10px;padding:9px 16px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block}
+        .st-btn:hover{border-color:var(--accent,#ffd34d)}
+        .st-btn.p{background:var(--accent,#ffd34d);color:#08111a;font-weight:800;border-color:var(--accent,#ffd34d)}
+        .st-btn.d{border-color:#e87882;color:#e87882}.st-btn.sm{padding:4px 10px;font-size:13px;border-radius:8px}
+        .st-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+        table.st-t{width:100%;border-collapse:collapse;font-size:14px}
+        .st-t th{text-align:right;color:var(--muted,#8da0b3);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line,#223041)}
+        .st-t td{padding:8px 6px;border-bottom:1px solid var(--line,#223041);vertical-align:middle}
+        .st-t td.ltr{direction:ltr;text-align:left;font-family:monospace}
+        .st-tag{font-size:11px;padding:2px 8px;border-radius:10px;background:#ffffff14;color:var(--muted,#8da0b3)}
+        .st-bar{height:8px;border-radius:6px;background:#ffffff12;overflow:hidden;margin-top:5px}
+        .st-bar i{display:block;height:100%;background:var(--accent,#ffd34d)}
+        .st-crumb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;direction:ltr;font-family:monospace;margin-bottom:10px}
+        .st-crumb a{cursor:pointer;color:var(--accent,#ffd34d)}
+        .st-scroll{overflow:auto}
+    </style>
+</head>
+
+<body>
+    <nav class="os-unified-nav">
+        <a class="nav" href="/"><span>⌂</span><span>الرئيسية</span></a>
+        <a class="nav" href="/dashboard"><span>▦</span><span>لوحة التحكم</span></a>
+        <a class="nav" href="/people"><span>◉</span><span>الأشخاص</span></a>
+        <a class="nav" href="/tasks"><span>✓</span><span>المهام</span></a>
+        <a class="nav" href="/assets"><span>◇</span><span>الأصول</span></a>
+        <a class="nav" href="/analysis"><span>◌</span><span>التحليل</span></a>
+        <a class="nav" href="/notes"><span>▤</span><span>الملاحظات</span></a>
+        <a class="nav" href="/logs"><span>≡</span><span>السجلات</span></a>
+        <a class="nav" href="/terminal"><span>⌘</span><span>الطرفية</span></a>
+        <a class="nav" href="/files"><span>▣</span><span>الملفات</span></a>
+        <a class="nav" href="/share"><span>⇄</span><span>مشاركة الملفات</span></a>
+        <a class="nav" href="/IDE"><span>❮❯</span><span>IDE</span></a>
+        <a class="nav" href="/settings"><span>⚙</span><span>الإعدادات</span></a>
+        <a class="nav" href="/tshgi3"><span>⚡</span><span>أشياء تجعلك تستمر</span></a>
+        <a class="nav" href="/hub"><span>⌂</span><span>مركز التطبيقات</span></a>
+    </nav>
+    <main class="main">
+        <header class="topbar">
+            <h2>الإعدادات</h2>
+            <a class="st-btn p" href="/IDE">فتح الـ IDE ❮❯</a>
+        </header>
+
+        <div class="st-tabs" id="tabs">
+            <button class="st-tab on" data-t="over">نظرة عامة</button>
+            <button class="st-tab" data-t="perm">الصلاحيات والأمان</button>
+            <button class="st-tab" data-t="edit">المحرر</button>
+            <button class="st-tab" data-t="pages">الصفحات</button>
+            <button class="st-tab" data-t="files">الملفات</button>
+        </div>
+
+        <!-- نظرة عامة -->
+        <section class="st-sec on" id="t-over">
+            <div id="warns"></div>
+            <div class="st-grid">
+                <div class="st-card"><h3>الخادم</h3><div id="ovServer"></div></div>
+                <div class="st-card"><h3>المشروع</h3><div id="ovProject"></div></div>
+                <div class="st-card"><h3>أنواع الملفات</h3><div id="ovExt"></div></div>
+                <div class="st-card"><h3>المظهر العام للنظام</h3>
+                    <div class="st-kv"><span>المظهر الحالي</span><b>Soft Dark</b></div>
+                    <div class="st-kv"><span>Workspace</span><b>Local</b></div>
+                    <div class="st-kv"><span>Navigation</span><b>Unified</b></div>
+                    <div class="st-actions"><button class="st-btn" data-theme-toggle>تبديل فاتح / داكن</button></div>
+                    <p class="hint">مظهر محرر الأكواد له إعداد مستقل في تبويب «المحرر».</p></div>
+            </div>
+        </section>
+
+        <!-- الصلاحيات -->
+        <section class="st-sec" id="t-perm">
+            <div class="st-card">
+                <h3>صلاحيات الـ IDE على ملفات المشروع</h3>
+                <p class="hint">هذه الإعدادات يفرضها الخادم نفسه (مش بس الواجهة)، وكل المسارات محصورة داخل مجلد المشروع.</p>
+                <div class="st-row"><div class="t"><b>السماح بالكتابة</b><span>إنشاء الملفات والمجلدات والصفحات وتعديلها وحفظها.</span></div><label class="st-sw"><input type="checkbox" id="allowWrite"><i></i></label></div>
+                <div class="st-row"><div class="t"><b>السماح بالحذف وإعادة التسمية</b><span>الحذف ينقل الملف إلى <code>.dd_backups/_trash</code> ولا يمسحه نهائياً.</span></div><label class="st-sw"><input type="checkbox" id="allowDelete"><i></i></label></div>
+                <div class="st-row"><div class="t"><b>السماح بتشغيل الأكواد</b><span>تشغيل ملفات js / py من الـ IDE (بدون shell، بمهلة زمنية).</span></div><label class="st-sw"><input type="checkbox" id="allowRun"><i></i></label></div>
+                <div class="st-row"><div class="t"><b>حماية ملفات النواة</b><span>منع حذف/إعادة تسمية server.js و ide.js وقاعدة البيانات و package.json. (التعديل مسموح مع نسخة احتياطية.)</span></div><label class="st-sw"><input type="checkbox" id="protectCore"><i></i></label></div>
+                <div class="st-row"><div class="t"><b>نسخة احتياطية قبل كل حفظ</b><span>تُحفظ في <code>.dd_backups</code> ويمكن استعادتها من الـ IDE.</span></div><label class="st-sw"><input type="checkbox" id="backupOnSave"><i></i></label></div>
+                <div class="st-row"><div class="t"><b>إظهار الملفات المخفية</b><span>الملفات التي تبدأ بنقطة مثل <code>.env</code>.</span></div><label class="st-sw"><input type="checkbox" id="showDotfiles"><i></i></label></div>
+                <div class="st-row"><div class="t"><b>عدد النسخ الاحتياطية لكل ملف</b><span>0–50</span></div><input class="st-in" type="number" id="maxBackups" min="0" max="50"></div>
+                <div class="st-row"><div class="t"><b>أقصى حجم ملف في المحرر (KB)</b><span>حتى 700KB (حد الخادم لحجم الطلب 1MB).</span></div><input class="st-in" type="number" id="maxFileKB" min="16" max="700"></div>
+                <div class="st-row"><div class="t"><b>مهلة تشغيل السكربت (ثانية)</b><span>بعدها يُوقف الخادم العملية تلقائياً.</span></div><input class="st-in" type="number" id="runTimeoutSec" min="1" max="600"></div>
+                <div style="padding-top:12px"><b>مجلدات يتجاهلها المستكشف والبحث</b><p class="hint">اسم مجلد/ملف في كل سطر.</p><textarea class="st-in" id="ignore" spellcheck="false"></textarea></div>
+                <div class="st-actions"><button class="st-btn p" id="saveAll">حفظ الإعدادات</button><button class="st-btn" id="resetAll">استرجاع الافتراضي</button></div>
+            </div>
+        </section>
+
+        <!-- المحرر -->
+        <section class="st-sec" id="t-edit">
+            <div class="st-card">
+                <h3>تفضيلات محرر الأكواد</h3>
+                <div class="st-row"><div class="t"><b>السمة</b></div>
+                    <select class="st-in" id="e_theme"><option value="dark">داكن (Dark+)</option><option value="light">فاتح</option><option value="hc">تباين عالٍ</option></select></div>
+                <div class="st-row"><div class="t"><b>حجم الخط</b><span>10–28</span></div><input class="st-in" type="number" id="e_fontSize" min="10" max="28"></div>
+                <div class="st-row"><div class="t"><b>حجم التاب (مسافات)</b><span>1–8</span></div><input class="st-in" type="number" id="e_tabSize" min="1" max="8"></div>
+                <div class="st-row"><div class="t"><b>أرقام الأسطر</b></div><label class="st-sw"><input type="checkbox" id="e_lineNumbers"><i></i></label></div>
+                <div class="st-row"><div class="t"><b>الحفظ التلقائي</b><span>يحفظ بعد التوقف عن الكتابة أو عند ترك المحرر.</span></div><label class="st-sw"><input type="checkbox" id="e_autoSave"><i></i></label></div>
+                <div class="st-actions"><button class="st-btn p" id="saveEdit">حفظ</button></div>
+            </div>
+        </section>
+
+        <!-- الصفحات -->
+        <section class="st-sec" id="t-pages">
+            <div class="st-grid" style="grid-template-columns:minmax(300px,2fr) minmax(260px,1fr)">
+                <div class="st-card st-scroll"><h3>الصفحات المسجّلة في النظام</h3>
+                    <table class="st-t"><thead><tr><th>المسار</th><th>الملف</th><th></th></tr></thead><tbody id="pgBody"></tbody></table></div>
+                <div class="st-card"><h3>إضافة صفحة جديدة</h3>
+                    <p class="hint">تُنشأ في <code>templates/</code> وتتسجّل فوراً على الخادم بدون إعادة تشغيل.</p>
+                    <div class="st-row"><div class="t"><b>الاسم</b><span>حروف إنجليزية وأرقام و - _</span></div><input class="st-in" id="np_name" placeholder="reports"></div>
+                    <div class="st-row"><div class="t"><b>القالب</b></div><select class="st-in" id="np_tpl"><option value="os">قالب DEEP OS</option><option value="empty">HTML فارغ</option></select></div>
+                    <div class="st-actions"><button class="st-btn p" id="np_go">إنشاء وفتح في IDE</button></div></div>
+            </div>
+        </section>
+
+        <!-- الملفات -->
+        <section class="st-sec" id="t-files">
+            <div class="st-card">
+                <h3>مدير ملفات المشروع</h3>
+                <div class="st-crumb" id="crumb"></div>
+                <div class="st-actions" style="margin:0 0 12px">
+                    <button class="st-btn sm" id="fNewFile">＋ ملف</button>
+                    <button class="st-btn sm" id="fNewDir">＋ مجلد</button>
+                    <button class="st-btn sm" id="fUp">⬆ للأعلى</button>
+                    <button class="st-btn sm" id="fRef">↻ تحديث</button>
+                    <button class="st-btn sm" id="fBak">النسخ الاحتياطية والمحذوفات</button>
+                </div>
+                <div class="st-scroll"><table class="st-t"><thead><tr><th>الاسم</th><th>الحجم</th><th>آخر تعديل</th><th></th></tr></thead><tbody id="fBody"></tbody></table></div>
+            </div>
+        </section>
+    </main>
+    <div id="toast" class="toast"></div>
+    <script src="/static/app.js?v=2"></script>
+    <script>
+    (() => {
+        const q = id => document.getElementById(id);
+        const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const say = (m, bad) => (typeof toast === "function" ? toast(m, bad ? "error" : "ok") : alert(m));
+        const enc = encodeURIComponent;
+        async function call(url, method = "GET", body) {
+            const r = await fetch(url, { method, credentials: "same-origin", headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+            let d = {}; try { d = await r.json(); } catch { }
+            if (r.status === 401) { location.href = "/"; throw new Error("انتهت الجلسة"); }
+            if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
+            return d;
+        }
+        const fail = e => say(e.message || String(e), true);
+        const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : n > 1024 ? (n / 1024).toFixed(1) + " KB" : n + " B";
+        const dur = s => s > 3600 ? Math.floor(s / 3600) + "س " + Math.floor(s % 3600 / 60) + "د" : s > 60 ? Math.floor(s / 60) + "د " + s % 60 + "ث" : s + "ث";
+        const kv = (k, v) => `<div class="st-kv"><span>${E(k)}</span><b>${E(v)}</b></div>`;
+        let SET = null, DEF = null, CWD = "";
+
+        /* tabs */
+        document.querySelectorAll(".st-tab").forEach(b => b.onclick = () => {
+            document.querySelectorAll(".st-tab").forEach(x => x.classList.toggle("on", x === b));
+            document.querySelectorAll(".st-sec").forEach(s => s.classList.toggle("on", s.id === "t-" + b.dataset.t));
+            location.hash = b.dataset.t;
+            if (b.dataset.t === "files") loadDir(CWD);
+        });
+
+        /* overview + pages */
+        async function loadInfo() {
+            try {
+                const i = await call("/api/ide/info");
+                let w = "";
+                if (i.warnings.defaultPassword) w += `<div class="st-warn">⚠ كلمة مرور الأدمن ما زالت الافتراضية. الـ IDE يقدر يعدّل ويشغّل كود على جهازك، فلازم تغيّرها قبل أي استخدام جاد:<br><code>DEEP_DIBO_ADMIN_PASS=كلمة_قوية</code> و <code>DEEP_DIBO_SECRET=نص_عشوائي_طويل</code></div>`;
+                if (i.warnings.lanExposed) w += `<div class="st-warn">⚠ الخادم مفتوح على الشبكة المحلية كلها (HOST=0.0.0.0). أي جهاز على نفس الواي فاي يقدر يوصل لصفحة الدخول. للاستخدام على جهازك فقط شغّله بـ <code>HOST=127.0.0.1</code>.</div>`;
+                q("warns").innerHTML = w;
+                q("ovServer").innerHTML = kv("المنفذ الحالي", i.port) + kv("كل المنافذ", (i.ports || []).join(" , ")) + kv("Node", i.node) + kv("النظام", i.platform) + kv("PID", i.pid) + kv("مدة التشغيل", dur(i.uptime));
+                q("ovProject").innerHTML = kv("المجلد الجذر", i.root) + kv("عدد الملفات", i.stats.files + (i.stats.capped ? "+" : "")) + kv("الحجم الكلي", kb(i.stats.bytes)) + kv("الصفحات المسجلة", i.pages.length);
+                const ex = Object.entries(i.stats.byExt).sort((a, b) => b[1] - a[1]).slice(0, 8), mx = ex.length ? ex[0][1] : 1;
+                q("ovExt").innerHTML = ex.map(([k, v]) => `<div class="st-kv" style="display:block"><div style="display:flex;justify-content:space-between"><span>${E(k)}</span><b>${v}</b></div><div class="st-bar"><i style="width:${Math.round(v / mx * 100)}%"></i></div></div>`).join("") || "<p class='hint'>لا ملفات.</p>";
+                renderPages(i.pages);
+            } catch (e) { fail(e); }
+        }
+        function renderPages(list) {
+            q("pgBody").innerHTML = list.map(p => `<tr><td class="ltr">/${E(p.name)} ${p.core ? '<span class="st-tag">أساسية</span>' : ""}</td><td class="ltr">${p.exists ? "templates/" + E(p.name) + ".html" : '<span class="st-tag">لا يوجد ملف</span>'}</td>
+                <td style="white-space:nowrap">${p.exists ? `<a class="st-btn sm" href="/IDE?open=${enc("templates/" + p.name + ".html")}">تعديل</a> ` : ""}<a class="st-btn sm" target="_blank" href="/${E(p.name)}">فتح</a>${p.core ? "" : ` <button class="st-btn sm d" data-del="${E(p.name)}">حذف</button>`}</td></tr>`).join("");
+            q("pgBody").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+                if (!confirm("حذف الصفحة /" + b.dataset.del + " وملفها؟")) return;
+                try { await call("/api/ide/page/" + enc(b.dataset.del), "DELETE"); say("تم حذف الصفحة"); loadInfo(); } catch (e) { fail(e); }
+            });
+        }
+        q("np_go").onclick = async () => {
+            try { const r = await call("/api/ide/page", "POST", { name: q("np_name").value.trim(), template: q("np_tpl").value }); say("تم إنشاء " + r.url); location.href = "/IDE?open=" + enc(r.file); } catch (e) { fail(e); }
+        };
+
+        /* settings form */
+        const BOOLS = ["allowWrite", "allowDelete", "allowRun", "protectCore", "backupOnSave", "showDotfiles"], NUMS = ["maxBackups", "maxFileKB", "runTimeoutSec"];
+        function fill(s) {
+            BOOLS.forEach(k => q(k).checked = !!s[k]); NUMS.forEach(k => q(k).value = s[k]);
+            q("ignore").value = s.ignore.filter(x => x !== ".dd_backups").join("\n");
+            q("e_theme").value = s.editor.theme; q("e_fontSize").value = s.editor.fontSize; q("e_tabSize").value = s.editor.tabSize;
+            q("e_lineNumbers").checked = !!s.editor.lineNumbers; q("e_autoSave").checked = !!s.editor.autoSave;
+        }
+        async function loadSettings() { try { const r = await call("/api/ide/settings"); SET = r.settings; DEF = r.defaults; fill(SET); } catch (e) { fail(e); } }
+        async function put(body, msg) { try { const r = await call("/api/ide/settings", "PUT", body); SET = r.settings; fill(SET); say(msg || "تم الحفظ"); loadInfo(); } catch (e) { fail(e); } }
+        q("saveAll").onclick = () => {
+            const o = {}; BOOLS.forEach(k => o[k] = q(k).checked); NUMS.forEach(k => o[k] = Number(q(k).value));
+            o.ignore = q("ignore").value.split("\n").map(x => x.trim()).filter(Boolean);
+            if (!o.allowWrite || !o.allowRun) { if (!confirm("ستعطّل الكتابة/التشغيل من الـ IDE. متأكد؟")) return; }
+            put(o);
+        };
+        q("resetAll").onclick = () => { if (!confirm("استرجاع كل إعدادات الـ IDE للقيم الافتراضية؟")) return; const d = JSON.parse(JSON.stringify(DEF)); put(d, "تم الاسترجاع"); };
+        q("saveEdit").onclick = () => put({ editor: { theme: q("e_theme").value, fontSize: Number(q("e_fontSize").value), tabSize: Number(q("e_tabSize").value), lineNumbers: q("e_lineNumbers").checked, autoSave: q("e_autoSave").checked } });
+
+        /* file manager */
+        const join = (a, b) => (a ? a + "/" : "") + b;
+        async function loadDir(p) {
+            try {
+                const d = await call("/api/ide/tree?path=" + enc(p)); CWD = d.path;
+                const parts = CWD ? CWD.split("/") : []; let acc = "";
+                q("crumb").innerHTML = `<a data-p="">/ root</a>` + parts.map(x => { acc = join(acc, x); return ` / <a data-p="${E(acc)}">${E(x)}</a>`; }).join("");
+                q("crumb").querySelectorAll("a").forEach(a => a.onclick = () => loadDir(a.dataset.p));
+                q("fBody").innerHTML = d.entries.map(e => `<tr><td class="ltr">${e.type === "dir" ? "📁" : "📄"} ${e.type === "dir" ? `<a style="cursor:pointer;color:var(--accent,#ffd34d)" data-go="${E(e.path)}">${E(e.name)}</a>` : E(e.name)} ${e.core ? '<span class="st-tag">نواة</span>' : ""}</td>
+                    <td class="ltr">${e.type === "dir" ? "—" : kb(e.size)}</td><td>${new Date(e.mtime).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" })}</td>
+                    <td style="white-space:nowrap">${e.type === "file" ? `<a class="st-btn sm" href="/IDE?open=${enc(e.path)}">فتح</a> ` : ""}<button class="st-btn sm" data-mv="${E(e.path)}">نقل/تسمية</button> <button class="st-btn sm d" data-rm="${E(e.path)}">حذف</button></td></tr>`).join("") || `<tr><td colspan="4" class="hint">المجلد فارغ.</td></tr>`;
+                q("fBody").querySelectorAll("[data-go]").forEach(a => a.onclick = () => loadDir(a.dataset.go));
+                q("fBody").querySelectorAll("[data-mv]").forEach(b => b.onclick = async () => { const to = prompt("المسار الجديد", b.dataset.mv); if (!to || to === b.dataset.mv) return; try { await call("/api/ide/rename", "POST", { from: b.dataset.mv, to: to.replace(/^\/+/, "") }); loadDir(CWD); } catch (e) { fail(e); } });
+                q("fBody").querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => { if (!confirm("حذف " + b.dataset.rm + " ؟ (يُنقل لسلة المحذوفات)")) return; try { await call("/api/ide/file?path=" + enc(b.dataset.rm), "DELETE"); loadDir(CWD); } catch (e) { fail(e); } });
+            } catch (e) { fail(e); }
+        }
+        const mkNew = type => async () => { const n = prompt(type === "dir" ? "اسم المجلد" : "اسم الملف"); if (!n) return; try { await call("/api/ide/create", "POST", { path: join(CWD, n.trim()), type }); loadDir(CWD); } catch (e) { fail(e); } };
+        q("fNewFile").onclick = mkNew("file"); q("fNewDir").onclick = mkNew("dir");
+        q("fUp").onclick = () => loadDir(CWD.includes("/") ? CWD.slice(0, CWD.lastIndexOf("/")) : "");
+        q("fRef").onclick = () => loadDir(CWD); q("fBak").onclick = () => loadDir(".dd_backups");
+
+        loadInfo(); loadSettings();
+        const h = location.hash.slice(1); const tb = document.querySelector(`.st-tab[data-t="${h}"]`); if (tb) tb.click();
+    })();
+    </script>
+</body>
+
+</html>

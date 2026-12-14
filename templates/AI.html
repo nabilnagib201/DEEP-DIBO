@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>DEEP DIBO AI</title>
+    <link rel="stylesheet" href="/static/style.css?v=2" />
+</head>
+
+<body>
+
+    <div class="app">
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                <span>DD</span>
+                <div>
+                    <b>DEEP DIBO AI</b>
+                    <small>LOCAL AI OPERATIONS</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <a class="nav" href="/"><span>⌂</span><span>الرئيسية</span></a>
+                <a class="nav" href="/dashboard"><span>▦</span><span>لوحة التحكم</span></a>
+                <a class="nav" href="/people"><span>◉</span><span>الأشخاص</span></a>
+                <a class="nav" href="/tasks"><span>✓</span><span>المهام</span></a>
+                <a class="nav" href="/assets"><span>◇</span><span>الأصول</span></a>
+                <a class="nav" href="/analysis"><span>◌</span><span>التحليل</span></a>
+                <a class="nav" href="/notes"><span>▤</span><span>الملاحظات</span></a>
+                <a class="nav" href="/logs"><span>≡</span><span>السجلات</span></a>
+                <a class="nav" href="/tshgi3"><span>⚡</span><span>أشياء تجعلك تستمر</span></a>
+                <a class="nav" href="/terminal"><span>⌘</span><span>الطرفية</span></a>
+                <a class="nav" href="/files"><span>▣</span><span>الملفات</span></a>
+                <a class="nav" href="/settings"><span>⚙</span><span>الإعدادات</span></a>
+                <a class="nav" href="/hub"><span>⌂</span><span>مركز التطبيقات</span></a>
+                <a class="nav active" href="/AI"><span>✦</span><span>الذكاء الاصطناعي</span></a>
+
+            </nav>
+
+            <div class="side-bottom">
+                <div class="online">
+                    <i></i>
+                    LOCAL NODE ONLINE
+                </div>
+
+                <button id="logout" class="logout">
+                    ↪ تسجيل الخروج
+                </button>
+            </div>
+
+        </aside>
+
+        <!--
+          كل محتوى هذه الصفحة يُبنى ديناميكياً بواسطة static/ai.js
+          (نظرة عامة، دردشة، RAG/الملفات، الطرفية الذكية، الوكلاء، الذاكرة، الإعدادات).
+        -->
+        <main class="main"></main>
+
+    </div>
+
+    <!-- pdf.js: استخراج نص حقيقي من ملفات PDF داخل متصفح المستخدم (لا رفع للخادم) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+                "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        }
+    </script>
+    <script src="/static/ai.js?v=3"></script>
+
+</body>
+
+</html>

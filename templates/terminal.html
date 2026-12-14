@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>DEEP DIBO // الطرفية</title>
+    <link rel="stylesheet" href="/static/style.css?v=2">
+</head>
+
+<body class="page-enter">
+    <nav class="os-unified-nav">
+        <a class="nav" href="/"><span>⌂</span><span>الرئيسية</span></a>
+        <a class="nav" href="/dashboard"><span>▦</span><span>لوحة التحكم</span></a>
+        <a class="nav" href="/people"><span>◉</span><span>الأشخاص</span></a>
+        <a class="nav" href="/tasks"><span>✓</span><span>المهام</span></a>
+        <a class="nav" href="/assets"><span>◇</span><span>الأصول</span></a>
+        <a class="nav" href="/analysis"><span>◌</span><span>التحليل</span></a>
+        <a class="nav" href="/notes"><span>▤</span><span>الملاحظات</span></a>
+        <a class="nav" href="/logs"><span>≡</span><span>السجلات</span></a>
+        <a class="nav" href="/terminal"><span>⌘</span><span>الطرفية</span></a>
+        <a class="nav" href="/files"><span>▣</span><span>الملفات</span></a>
+        <a class="nav" href="/settings"><span>⚙</span><span>الإعدادات</span></a>
+        <a class="nav" href="/tshgi3"><span>⚡</span><span>أشياء تجعلك تستمر</span></a>
+        <a class="nav" href="/hub"><span>⌂</span><span>مركز التطبيقات</span></a>
+
+    </nav>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand"><span>DD</span>
+                <div><b>DEEP DIBO</b><small>LOCAL CYBER CONSOLE</small></div>
+            </div>
+            <nav class="sidebar-nav" aria-label="القائمة الجانبية">
+                <a class="nav " href="/dashboard"><span class="nav-icon">⌂</span><span>مركز القيادة</span></a>
+                <a class="nav " href="/people"><span class="nav-icon">◎</span><span>الأشخاص</span><em
+                        id="side-people">0</em></a>
+                <a class="nav " href="/tasks"><span class="nav-icon">✓</span><span>المهام</span><em
+                        id="side-tasks">0</em></a>
+                <a class="nav " href="/assets"><span class="nav-icon">▣</span><span>الأصول</span></a>
+                <a class="nav " href="/analysis"><span class="nav-icon">◌</span><span>التحليل</span></a>
+                <a class="nav " href="/notes"><span class="nav-icon">▤</span><span>المذكرات</span></a>
+                <a class="nav " href="/logs"><span class="nav-icon">≡</span><span>السجل</span><em
+                        id="side-logs">0</em></a>
+                <a class="nav " href="/terminal"><span class="nav-icon">⌁</span><span>الطرفية</span></a>
+                <a class="nav " href="/network"><span class="nav-icon">◉</span><span>خريطة العقد</span></a>
+                <a class="nav " href="/archive"><span class="nav-icon">▧</span><span>الأرشيف</span></a>
+                <a class="nav " href="/hub"><span class="nav-icon">▦</span><span>مركز التطبيقات</span></a>
+            </nav>
+            <div class="side-bottom">
+                <div class="online"><i></i> LOCAL NODE ONLINE</div><button id="logout" class="logout">↪ تسجيل
+                    الخروج</button>
+            </div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div><span class="eyebrow">DD // LOCAL NODE</span>
+                    <h2>الطرفية المحلية</h2>
+                </div><span class="badge">SIMULATION / LOCAL</span>
+            </header>
+            <section class="panel terminal-panel">
+                <div class="section-kicker">LOCAL CONSOLE</div>
+                <h3>طرفية محلية</h3>
+                <p class="muted">قول ايه في دماغك وانا معاك!</p>
+                <div id="terminalOutput" class="terminal-output">
+                    <div>DEEP DIBO LOCAL SHELL v3.0</div>
+                </div>
+                <form id="terminalForm" class="terminal-form"><span id="termPrompt">dd@local:/$</span><input id="terminalInput"
+                        autocomplete="off" placeholder="status()"><button class="primary">Enter</button></form>
+            </section>
+        </main>
+    </div>
+    <div id="toast"></div>
+    <script src="/static/app.js?v=3"></script>
+    <script>
+        const tf = document.getElementById("terminalForm"), ti = document.getElementById("terminalInput"),
+            to = document.getElementById("terminalOutput"), tp = document.getElementById("termPrompt");
+        let cwd = "/", hist = [], hi = 0, busy = false;
+        const line = (t, cls = "") => { const d = document.createElement("div"); d.style.whiteSpace = "pre-wrap"; if (cls) d.className = cls; d.textContent = t; to.appendChild(d); };
+        tf?.addEventListener("submit", async e => {
+            e.preventDefault();
+            const cmd = ti.value.trim();
+            if (!cmd || busy) return;
+            hist.push(cmd); hi = hist.length;
+            line(`dd@local:${cwd}$ ${cmd}`, "term-cmd");
+            ti.value = ""; busy = true; ti.disabled = true;
+            try {
+                const d = await api("/api/terminal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ command: cmd }) });
+                const out = Array.isArray(d.output) ? d.output : [String(d.output ?? "")];
+                if (d.cwd) { cwd = d.cwd; tp.textContent = `dd@local:${cwd}$`; }
+                if (out.includes("__CLEAR__")) to.innerHTML = "";
+                else if (out.includes("__EXIT__")) location = "/dashboard";
+                else out.forEach(x => line(x));
+            } catch (x) { line(x.message, "term-error"); }
+            busy = false; ti.disabled = false; ti.focus();
+            to.scrollTop = to.scrollHeight;
+        });
+        ti?.addEventListener("keydown", e => {
+            if (e.key === "ArrowUp" && hist.length) { e.preventDefault(); hi = Math.max(0, hi - 1); ti.value = hist[hi]; }
+            else if (e.key === "ArrowDown" && hist.length) { e.preventDefault(); hi = Math.min(hist.length, hi + 1); ti.value = hist[hi] ?? ""; }
+            else if (e.key === "l" && e.ctrlKey) { e.preventDefault(); to.innerHTML = ""; }
+        });
+        ti?.focus();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/style.css?v=2" />
+    <title>AuraCut Studio Pro - Professional Video Editor</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#0e1013',
+                        panelBg: '#16191f',
+                        panelHeader: '#1e222b',
+                        borderDark: '#2a2f3d',
+                        neonCyan: '#00f2fe',
+                        neonBlue: '#4facfe',
+                        adobeAccent: '#0078d4',
+                        capcutPurple: '#7b2cbf'
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom Editor CSS -->
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #121418;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2b313e;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00f2fe;
+        }
+
+        .timeline-grid {
+            background-size: 20px 100%;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+
+        .neon-glow {
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.6), 0 0 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .neon-border {
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.25);
+        }
+
+        .clip-handle {
+            width: 8px;
+            cursor: ew-resize;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        .timeline-clip:hover .clip-handle {
+            opacity: 1;
+        }
+
+        /* Modal & Dialog Backdrop */
+        .glass-panel {
+            background: rgba(22, 25, 31, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #00f2fe;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(0, 242, 254, 0.8);
+        }
+
+        .canvas-container {
+            user-select: none;
+        }
+    </style>
+</head>
+
+<body class="bg-darkBg text-gray-200 font-sans h-screen flex flex-col overflow-hidden select-none" id="appBody">
+
+    <nav class="os-unified-nav">
+        <a class="nav" href="/"><span>⌂</span><span>الرئيسية</span></a>
+        <a class="nav" href="/dashboard"><span>▦</span><span>لوحة التحكم</span></a>
+        <a class="nav" href="/people"><span>◉</span><span>الأشخاص</span></a>
+        <a class="nav" href="/tasks"><span>✓</span><span>المهام</span></a>
+        <a class="nav" href="/assets"><span>◇</span><span>الأصول</span></a>
+        <a class="nav" href="/analysis"><span>◌</span><span>التحليل</span></a>
+        <a class="nav" href="/notes"><span>▤</span><span>الملاحظات</span></a>
+        <a class="nav" href="/logs"><span>≡</span><span>السجلات</span></a>
+        <a class="nav" href="/terminal"><span>⌘</span><span>الطرفية</span></a>
+        <a class="nav" href="/files"><span>▣</span><span>الملفات</span></a>
+        <a class="nav" href="/settings"><span>⚙</span><span>الإعدادات</span></a>
+        <a class="nav" href="/tshgi3"><span>⚡</span><span>أشياء تجعلك تستمر</span></a>
+        <a class="nav" href="/hub"><span>⌂</span><span>مركز التطبيقات</span></a>
+
+    </nav>
+    <!-- TOP HEADER / APPLICATION BAR -->
+    <header class="bg-panelHeader border-b border-borderDark h-12 flex items-center justify-between px-3 z-30 shrink-0">
+        <!-- Logo & Title -->
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
+                <div
+                    class="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-cyan-500/20">
+                    <i class="fa-solid fa-film text-sm"></i>
+                </div>
+                <span
+                    class="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-300 text-lg tracking-wider neon-glow">AuraCut
+                    <span
+                        class="text-xs bg-cyan-500/20 text-cyan-300 px-1.5 py-0.5 rounded border border-cyan-500/30">PRO</span></span>
+            </div>
+
+            <!-- Main Menu Bar -->
+            <nav class="hidden md:flex items-center gap-1 text-xs text-gray-300 mr-4">
+                <div class="relative group">
+                    <button class="px-2 py-1 rounded hover:bg-gray-700/50 hover:text-white">ملف (File)</button>
+                    <div
+                        class="absolute right-0 top-full hidden group-hover:block w-48 bg-panelBg border border-borderDark rounded shadow-2xl py-1 z-50">
+                        <button onclick="createNewProject()"
+                            class="w-full text-right px-3 py-1.5 hover:bg-cyan-500/20 hover:text-cyan-400 flex items-center justify-between"><span>مشروع
+                                جديد</span><span class="text-gray-500">Ctrl+N</span></button>
+                        <button onclick="importLocalFilesTrigger()"
+                            class="w-full text-right px-3 py-1.5 hover:bg-cyan-500/20 hover:text-cyan-400 flex items-center justify-between"><span>استيراد
+                                وسائط...</span><span class="text-gray-500">Ctrl+I</span></button>
+                        <hr class="border-borderDark my-1">
+                        <button onclick="openExportModal()"
+                            class="w-full text-right px-3 py-1.5 hover:bg-cyan-500/20 hover:text-cyan-400 flex items-center justify-between"><span>تصدير
+                                الفيديو</span><span class="text-gray-500">Ctrl+M</span></button>
+                    </div>
+                </div>
+                <div class="relative group">
+                    <button class="px-2 py-1 rounded hover:bg-gray-700/50 hover:text-white">تعديل (Edit)</button>
+                    <div
+                        class="absolute right-0 top-full hidden group-hover:block w-48 bg-panelBg border border-borderDark rounded shadow-2xl py-1 z-50">
+                        <button onclick="undoAction()"
+                            class="w-full text-right px-3 py-1.5 hover:bg-cyan-500/20 flex items-center justify-between"><span>تراجع
+                                (Undo)</span><span class="text-gray-500">Ctrl+Z</span></button>
+                        <button onclick="redoAction()"
+                            class="w-full text-right px-3 py-1.5 hover:bg-cyan-500/20 flex items-center justify-between"><span>إعادة
+                                (Redo)</span><span class="text-gray-500">Ctrl+Y</span></button>
+                        <button onclick="splitSelectedClip()"
+                            class="w-full text-right px-3 py-1.5 hover:bg-cyan-500/20 flex items-center justify-between"><span>قص
+                                عند المؤشر</span><span class="text-gray-500">S</span></button>
+                        <button onclick="deleteSelectedClip()"
+                            class="w-full text-right px-3 py-1.5 hover:bg-red-500/20 text-red-400 flex items-center justify-between"><span>حذف
+                                العنصر</span><span class="text-gray-500">Del</span></button>
+                    </div>
+                </div>
+                <div class="relative group">
+                    <button class="px-2 py-1 rounded hover:bg-gray-700/50 hover:text-white">المؤثرات (Effects)</button>
+                    <div
+                        class="absolute right-0 top-full hidden group-hover:block w-48 bg-panelBg border border-borderDark rounded shadow-2xl py-1 z-50">
+                        <button onclick="switchTab('effects')"
+                            class="w-full text-right px-3 py-1.5 hover:bg-cyan-500/20">مكتبة الفلاتر</button>
+                        <button onclick="switchTab('ai')"
+                            class="w-full text-right px-3 py-1.5 hover:bg-cyan-500/20">أدوات الذكاء الاصطناعي</button>
+                    </div>
+                </div>
+                <div class="relative group">
+                    <button class="px-2 py-1 rounded hover:bg-gray-700/50 hover:text-white">مساعدة (Help)</button>
+                    <div
+                        class="absolute right-0 top-full hidden group-hover:block w-48 bg-panelBg border border-borderDark rounded shadow-2xl py-1 z-50">
+                        <button onclick="toggleShortcutsModal()"
+                            class="w-full text-right px-3 py-1.5 hover:bg-cyan-500/20">اختصارات لوحة التحكم</button>
+                        <button onclick="openAIScriptModal()"
+                            class="w-full text-right px-3 py-1.5 hover:bg-cyan-500/20">مساعد السيناريو AI</button>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Center Controls: Aspect Ratio & Snapping -->
+        <div class="flex items-center gap-2">
+            <!-- Aspect Ratio Selector -->
+            <div class="flex items-center bg-darkBg border border-borderDark rounded-lg p-0.5 text-xs">
+                <button onclick="setAspectRatio('16:9')" id="ratio-16-9"
+                    class="px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 font-medium">
+                    <i class="fa-solid fa-desktop mr-1"></i> 16:9
+                </button>
+                <button onclick="setAspectRatio('9:16')" id="ratio-9-16"
+                    class="px-2 py-1 rounded hover:bg-gray-800 text-gray-400">
+                    <i class="fa-solid fa-mobile-screen mr-1"></i> 9:16
+                </button>
+                <button onclick="setAspectRatio('1:1')" id="ratio-1-1"
+                    class="px-2 py-1 rounded hover:bg-gray-800 text-gray-400">
+                    <i class="fa-solid fa-square mr-1"></i> 1:1
+                </button>
+                <button onclick="setAspectRatio('4:5')" id="ratio-4-5"
+                    class="px-2 py-1 rounded hover:bg-gray-800 text-gray-400">
+                    4:5
+                </button>
+            </div>
+
+            <!-- Snapping & Undo/Redo Buttons -->
+            <div class="flex items-center gap-1 bg-darkBg border border-borderDark rounded-lg p-1 text-xs">
+                <button onclick="undoAction()" class="p-1.5 rounded hover:bg-gray-800 text-gray-300"
+                    title="تراجع (Ctrl+Z)">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+                <button onclick="redoAction()" class="p-1.5 rounded hover:bg-gray-800 text-gray-300"
+                    title="إعادة (Ctrl+Y)">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <div class="h-3 w-[1px] bg-borderDark my-auto"></div>
+                <button onclick="toggleSnap()" id="btnSnap" class="p-1.5 rounded bg-cyan-500/20 text-cyan-400"
+                    title="تفعيل المغناطيس/الالتصاق (Snap)">
+                    <i class="fa-solid fa-magnet"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Side: Export, RAM indicator & Language -->
+        <div class="flex items-center gap-3">
+            <div
+                class="hidden lg:flex items-center gap-2 text-xs text-gray-400 bg-darkBg/60 px-2.5 py-1 rounded border border-borderDark">
+                <i class="fa-solid fa-microchip text-cyan-400"></i>
+                <span>RAM: <span id="ramUsage" class="text-cyan-300 font-mono">24%</span></span>
+                <span class="text-borderDark">|</span>
+                <i class="fa-solid fa-bolt text-emerald-400"></i>
+                <span class="text-emerald-400 font-mono">60 FPS</span>
+            </div>
+
+            <!-- Language Switcher -->
+            <button onclick="toggleLanguage()" id="langBtn"
+                class="text-xs bg-darkBg border border-borderDark px-2 py-1 rounded hover:border-cyan-500 text-gray-300">
+                EN / عربي
+            </button>
+
+            <!-- Export Button -->
+            <button onclick="openExportModal()"
+                class="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-bold text-xs px-4 py-1.5 rounded-lg shadow-lg shadow-cyan-500/25 flex items-center gap-2 transition-all transform hover:scale-105 active:scale-95">
+                <i class="fa-solid fa-download"></i>
+                <span>تصدير الفيديو</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE CONTAINER -->
+    <div class="flex-1 flex overflow-hidden">
+
+        <!-- LEFT PANEL: MEDIA POOL & ASSET LIBRARY -->
+        <aside class="w-80 bg-panelBg border-l border-borderDark flex flex-col shrink-0">
+            <!-- Asset Navigation Tabs -->
+            <div
+                class="flex items-center border-b border-borderDark bg-panelHeader overflow-x-auto text-xs no-scrollbar">
+                <button onclick="switchTab('media')" id="tab-media"
+                    class="tab-btn active px-3 py-2.5 border-b-2 border-cyan-400 text-cyan-400 font-medium flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <span>الوسائط</span>
+                </button>
+                <button onclick="switchTab('stock')" id="tab-stock"
+                    class="tab-btn px-3 py-2.5 border-b-2 border-transparent text-gray-400 hover:text-gray-200 font-medium flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-film"></i>
+                    <span>مكتبة ستوك</span>
+                </button>
+                <button onclick="switchTab('audio')" id="tab-audio"
+                    class="tab-btn px-3 py-2.5 border-b-2 border-transparent text-gray-400 hover:text-gray-200 font-medium flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-music"></i>
+                    <span>الصوتيات</span>
+                </button>
+                <button onclick="switchTab('text')" id="tab-text"
+                    class="tab-btn px-3 py-2.5 border-b-2 border-transparent text-gray-400 hover:text-gray-200 font-medium flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-font"></i>
+                    <span>النصوص</span>
+                </button>
+                <button onclick="switchTab('effects')" id="tab-effects"
+                    class="tab-btn px-3 py-2.5 border-b-2 border-transparent text-gray-400 hover:text-gray-200 font-medium flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>الفلاتر</span>
+                </button>
+                <button onclick="switchTab('ai')" id="tab-ai"
+                    class="tab-btn px-3 py-2.5 border-b-2 border-transparent text-gray-400 hover:text-gray-200 font-medium flex items-center gap-1.5 whitespace-nowrap text-purple-400">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>ذكاء AI</span>
+                </button>
+            </div>
+
+            <!-- TAB CONTENT AREA -->
+            <div class="flex-1 overflow-y-auto p-3 space-y-4">
+
+                <!-- MEDIA TAB -->
+                <div id="content-media" class="tab-content space-y-3">
+                    <!-- Drop Zone -->
+                    <div id="dropZone" onclick="importLocalFilesTrigger()"
+                        class="border-2 border-dashed border-borderDark hover:border-cyan-500/50 bg-darkBg/50 hover:bg-cyan-500/5 rounded-xl p-4 text-center cursor-pointer transition-all group">
+                        <input type="file" id="mediaFileInput" multiple accept="video/*,audio/*,image/*" class="hidden"
+                            onchange="handleFileSelect(event)">
+                        <div
+                            class="w-10 h-10 rounded-full bg-cyan-500/10 text-cyan-400 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
+                        </div>
+                        <p class="text-xs font-bold text-gray-300">انقر أو اسحب الفيديوهات والصور هنا</p>
+                        <p class="text-[10px] text-gray-500 mt-1">يدعم MP4, MOV, WebM, MP3, PNG, JPG</p>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs text-gray-400 font-medium pt-2">
+                        <span>وسائط المشروع (<span id="mediaCount">0</span>)</span>
+                        <div class="flex items-center gap-1">
+                            <button class="p-1 hover:text-white"><i class="fa-solid fa-border-all"></i></button>
+                            <button class="p-1 hover:text-white"><i class="fa-solid fa-list"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Imported Assets Grid -->
+                    <div id="importedAssetsGrid" class="grid grid-cols-2 gap-2">
+                        <!-- Dynamic Assets inserted here -->
+                    </div>
+                </div>
+
+                <!-- STOCK LIBRARY TAB -->
+                <div id="content-stock" class="tab-content hidden space-y-3">
+                    <div class="text-xs font-bold text-cyan-400">مقاطع ستوك احترافية مجانية</div>
+                    <div class="grid grid-cols-2 gap-2" id="stockLibraryGrid">
+                        <!-- Default Stock Items -->
+                    </div>
+                </div>
+
+                <!-- AUDIO & SFX TAB -->
+                <div id="content-audio" class="tab-content hidden space-y-3">
+                    <div class="text-xs font-bold text-cyan-400">مؤثرات صوتية وموسيقى خلفية</div>
+                    <div class="space-y-1.5" id="audioLibraryList">
+                        <!-- Built-in Tracks -->
+                    </div>
+                </div>
+
+                <!-- TEXT PRESETS TAB -->
+                <div id="content-text" class="tab-content hidden space-y-3">
+                    <div class="text-xs font-bold text-cyan-400">قوالب نصوص وعناوين متحركة</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="addTextClip('عنوان رئيسي', 'heading')"
+                            class="p-3 bg-darkBg border border-borderDark hover:border-cyan-500 rounded-lg text-right group">
+                            <div class="text-base font-extrabold text-white group-hover:text-cyan-400">عنوان عريض</div>
+                            <div class="text-[10px] text-gray-500 mt-1">تأثير زوم أنيق</div>
+                        </button>
+                        <button onclick="addTextClip('نص توضيحي', 'subtitle')"
+                            class="p-3 bg-darkBg border border-borderDark hover:border-cyan-500 rounded-lg text-right group">
+                            <div class="text-xs font-medium text-amber-300 group-hover:text-amber-200">ترجمة كابشن</div>
+                            <div class="text-[10px] text-gray-500 mt-1">ستايل Reels / TikTok</div>
+                        </button>
+                        <button onclick="addTextClip('تأثير نيون جليتش', 'glitch')"
+                            class="p-3 bg-darkBg border border-borderDark hover:border-cyan-500 rounded-lg text-right group">
+                            <div class="text-xs font-bold text-cyan-400 neon-glow">Neon Glitch</div>
+                            <div class="text-[10px] text-gray-500 mt-1">إضاءة حركية سينمائية</div>
+                        </button>
+                        <button onclick="addTextClip('آلة كاتبة', 'typewriter')"
+                            class="p-3 bg-darkBg border border-borderDark hover:border-cyan-500 rounded-lg text-right group">
+                            <div class="text-xs font-mono text-emerald-400">Typewriter...</div>
+                            <div class="text-[10px] text-gray-500 mt-1">ظهور حرف بحرف</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- EFFECTS TAB -->
+                <div id="content-effects" class="tab-content hidden space-y-3">
+                    <div class="text-xs font-bold text-cyan-400">فلاتر وألوان سينمائية LUTs</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="applyPresetFilter('teal-orange')"
+                            class="p-2.5 bg-gradient-to-r from-amber-600/30 to-cyan-600/30 border border-borderDark hover:border-cyan-400 rounded-lg text-xs font-bold text-gray-200 text-right">
+                            Teal & Orange
+                        </button>
+                        <button onclick="applyPresetFilter('cyberpunk')"
+                            class="p-2.5 bg-gradient-to-r from-purple-600/30 to-pink-600/30 border border-borderDark hover:border-cyan-400 rounded-lg text-xs font-bold text-gray-200 text-right">
+                            Cyberpunk Neon
+                        </button>
+                        <button onclick="applyPresetFilter('vintage')"
+                            class="p-2.5 bg-gradient-to-r from-yellow-700/30 to-amber-900/30 border border-borderDark hover:border-cyan-400 rounded-lg text-xs font-bold text-gray-200 text-right">
+                            Vintage Film 1980
+                        </button>
+                        <button onclick="applyPresetFilter('noir')"
+                            class="p-2.5 bg-gradient-to-r from-gray-700/50 to-black border border-borderDark hover:border-cyan-400 rounded-lg text-xs font-bold text-gray-200 text-right">
+                            Noir Black & White
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AI TAB -->
+                <div id="content-ai" class="tab-content hidden space-y-3">
+                    <div class="p-3 bg-purple-950/40 border border-purple-500/30 rounded-xl space-y-2">
+                        <div class="flex items-center gap-2 text-xs font-bold text-purple-300">
+                            <i class="fa-solid fa-sparkles"></i>
+                            <span>كتابة سيناريو بالفيديو الذكي (Gemini API)</span>
+                        </div>
+                        <p class="text-[11px] text-gray-300 leading-relaxed">أدخل فكرة الفيديو وسيقوم الذكاء الاصطناعي
+                            بكتابة السكريبت وتوزيع الكابشن تلقائياً.</p>
+                        <button onclick="openAIScriptModal()"
+                            class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs py-2 rounded-lg transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-wand-magic"></i>
+                            <span>توليد سكريبت سيناريو جديد</span>
+                        </button>
+                    </div>
+
+                    <!-- Voiceover Live Recording -->
+                    <div class="p-3 bg-darkBg border border-borderDark rounded-xl space-y-2">
+                        <div class="flex items-center justify-between text-xs font-bold text-gray-200">
+                            <span>تسجيل التعليق الصوتي المباشر</span>
+                            <span id="recordTimer" class="text-red-400 font-mono hidden">00:00</span>
+                        </div>
+                        <button id="btnRecordVoice" onclick="toggleVoiceRecording()"
+                            class="w-full bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/40 font-bold text-xs py-2 rounded-lg flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-microphone"></i>
+                            <span id="recordBtnText">بدء التسجيل الآن</span>
+                        </button>
+                    </div>
+
+                    <!-- Auto Subtitles -->
+                    <div class="p-3 bg-darkBg border border-borderDark rounded-xl space-y-2">
+                        <div class="text-xs font-bold text-gray-200">توليد كابشن تلقائي (Auto Subtitles)</div>
+                        <button onclick="generateAutoSubtitles()"
+                            class="w-full bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/40 font-bold text-xs py-2 rounded-lg flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-closed-captioning"></i>
+                            <span>استخراج الترجمة التلقائية</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- CENTER VIEWPORT / PREVIEW CANVAS STAGE -->
+        <main class="flex-1 bg-darkBg flex flex-col min-w-0 relative">
+
+            <!-- Viewport Bar -->
+            <div
+                class="h-9 bg-panelHeader border-b border-borderDark flex items-center justify-between px-3 text-xs text-gray-300 shrink-0">
+                <div class="flex items-center gap-3">
+                    <span class="font-bold text-cyan-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-display"></i> شاشة المعاينة التفاعلية
+                    </span>
+                    <span id="canvasResLabel" class="text-gray-500 text-[11px]">1920 x 1080 (16:9)</span>
+                </div>
+
+                <!-- Canvas Options -->
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleOverlayGrid()" id="btnGridOverlay"
+                        class="p-1 hover:text-cyan-400 text-gray-400" title="شبكة قواعد الثلث (Rule of Thirds)">
+                        <i class="fa-solid fa-border-top-left"></i>
+                    </button>
+                    <button onclick="toggleSafeAreas()" id="btnSafeAreas" class="p-1 hover:text-cyan-400 text-gray-400"
+                        title="حدود Safe Area لشاشات Reels/TikTok">
+                        <i class="fa-solid fa-crop-simple"></i>
+                    </button>
+                    <div class="h-3 w-[1px] bg-borderDark"></div>
+                    <select id="zoomLevel" onchange="changeCanvasZoom()"
+                        class="bg-darkBg border border-borderDark rounded px-1.5 py-0.5 text-xs text-gray-300">
+                        <option value="fit">Fit (احتواء)</option>
+                        <option value="0.5">50%</option>
+                        <option value="1">100%</option>
+                        <option value="1.5">150%</option>
+                    </select>
+                    <button onclick="toggleFullscreenCanvas()" class="p-1 hover:text-cyan-400 text-gray-400"
+                        title="ملء الشاشة">
+                        <i class="fa-solid fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Viewport Stage Area -->
+            <div id="viewportStage"
+                class="flex-1 flex items-center justify-center p-4 relative overflow-hidden bg-[#0a0b0d]">
+                <!-- Grid / Safe Overlay Layer -->
+                <div id="gridOverlay"
+                    class="absolute inset-0 pointer-events-none hidden grid-cols-3 grid-rows-3 border border-cyan-500/20 z-10">
+                    <div class="border border-cyan-500/10"></div>
+                    <div class="border border-cyan-500/10"></div>
+                    <div class="border border-cyan-500/10"></div>
+                    <div class="border border-cyan-500/10"></div>
+                    <div class="border border-cyan-500/10"></div>
+                    <div class="border border-cyan-500/10"></div>
+                    <div class="border border-cyan-500/10"></div>
+                    <div class="border border-cyan-500/10"></div>
+                    <div class="border border-cyan-500/10"></div>
+                </div>
+
+                <!-- Safe Area Overlay (Reels/TikTok safe zones) -->
+                <div id="safeAreaOverlay" class="absolute inset-0 pointer-events-none hidden z-10 flex items-center justify-center">
+                    <div class="absolute inset-[5%] border border-dashed border-amber-400/50"></div>
+                    <div class="absolute inset-[10%] border border-dashed border-cyan-400/60"></div>
+                </div>
+
+                <!-- Main Rendering HTML5 Canvas -->
+                <div class="relative shadow-2xl rounded border border-borderDark/60 overflow-hidden canvas-container"
+                    id="canvasWrapper">
+                    <canvas id="previewCanvas" class="block bg-black"></canvas>
+
+                    <!-- Direct Bounding Box / Transform Handles Overlay -->
+                    <div id="transformBoundingBox"
+                        class="absolute pointer-events-auto border-2 border-cyan-400 hidden z-20">
+                        <div
+                            class="absolute -top-1.5 -left-1.5 w-3 h-3 bg-white border border-cyan-500 rounded-full cursor-nwse-resize">
+                        </div>
+                        <div
+                            class="absolute -top-1.5 -right-1.5 w-3 h-3 bg-white border border-cyan-500 rounded-full cursor-nesw-resize">
+                        </div>
+                        <div
+                            class="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-white border border-cyan-500 rounded-full cursor-nesw-resize">
+                        </div>
+                        <div
+                            class="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-white border border-cyan-500 rounded-full cursor-nwse-resize">
+                        </div>
+                        <!-- Rotation Handle -->
+                        <div
+                            class="absolute -top-6 left-1/2 -translate-x-1/2 w-4 h-4 bg-cyan-400 rounded-full cursor-grab flex items-center justify-center text-[8px] text-black font-bold">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Viewport Playback Controller Toolbar -->
+            <div
+                class="h-11 bg-panelHeader border-t border-borderDark flex items-center justify-between px-4 z-20 shrink-0">
+                <!-- Timecode Display -->
+                <div class="flex items-center gap-2">
+                    <span id="timecodeDisplay"
+                        class="font-mono font-bold text-sm text-cyan-400 bg-darkBg px-2.5 py-1 rounded border border-borderDark tracking-widest">
+                        00:00:00:00
+                    </span>
+                    <span class="text-[10px] text-gray-500 hidden sm:inline">30.00 FPS</span>
+                </div>
+
+                <!-- Central Playback Controls -->
+                <div class="flex items-center gap-3">
+                    <button onclick="seekToStart()" class="text-gray-400 hover:text-white transition-colors"
+                        title="البداية"><i class="fa-solid fa-backward-step text-sm"></i></button>
+                    <button onclick="stepFrame(-1)" class="text-gray-400 hover:text-white transition-colors"
+                        title="إطار للخلف"><i class="fa-solid fa-caret-right text-base rotate-180"></i></button>
+
+                    <button onclick="togglePlay()" id="btnPlayPause"
+                        class="w-9 h-9 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 text-black flex items-center justify-center shadow-lg shadow-cyan-500/30 hover:scale-105 active:scale-95 transition-all">
+                        <i class="fa-solid fa-play text-sm mr-0.5" id="playIcon"></i>
+                    </button>
+
+                    <button onclick="stepFrame(1)" class="text-gray-400 hover:text-white transition-colors"
+                        title="إطار للأمام"><i class="fa-solid fa-caret-right text-base"></i></button>
+                    <button onclick="seekToEnd()" class="text-gray-400 hover:text-white transition-colors"
+                        title="النهاية"><i class="fa-solid fa-forward-step text-sm"></i></button>
+                </div>
+
+                <!-- Right Side Viewport Tools -->
+                <div class="flex items-center gap-2 text-xs">
+                    <button onclick="toggleLoop()" id="btnLoop" class="p-1.5 rounded hover:bg-gray-800 text-gray-400"
+                        title="تكرار التشغيل (Loop)">
+                        <i class="fa-solid fa-repeat"></i>
+                    </button>
+                    <div class="flex items-center gap-1.5 bg-darkBg px-2 py-1 rounded border border-borderDark">
+                        <i class="fa-solid fa-volume-high text-gray-400 text-xs"></i>
+                        <input type="range" id="masterVolume" min="0" max="100" value="80"
+                            oninput="updateMasterVolume()" class="w-16 h-1 accent-cyan-400 cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- RIGHT PANEL: INSPECTOR & LUMETRI COLOR CONTROLS -->
+        <aside class="w-80 bg-panelBg border-r border-borderDark flex flex-col shrink-0">
+            <!-- Inspector Header Tabs -->
+            <div class="flex items-center border-b border-borderDark bg-panelHeader text-xs font-medium">
+                <button onclick="switchInspectorTab('video')" id="insp-tab-video"
+                    class="insp-btn active flex-1 py-2.5 text-center border-b-2 border-cyan-400 text-cyan-400">
+                    <i class="fa-solid fa-sliders mr-1"></i> الفيديو
+                </button>
+                <button onclick="switchInspectorTab('color')" id="insp-tab-color"
+                    class="insp-btn flex-1 py-2.5 text-center border-b-2 border-transparent text-gray-400 hover:text-gray-200">
+                    <i class="fa-solid fa-palette mr-1"></i> الألوان (Lumetri)
+                </button>
+                <button onclick="switchInspectorTab('audio')" id="insp-tab-audio"
+                    class="insp-btn flex-1 py-2.5 text-center border-b-2 border-transparent text-gray-400 hover:text-gray-200">
+                    <i class="fa-solid fa-volume-low mr-1"></i> الصوت
+                </button>
+            </div>
+
+            <!-- Inspector Tab Content -->
+            <div class="flex-1 overflow-y-auto p-3 space-y-4 text-xs">
+
+                <!-- VIDEO & MOTION TAB -->
+                <div id="insp-content-video" class="space-y-4">
+                    <!-- Transform Box -->
+                    <div class="space-y-3 bg-darkBg/60 p-3 rounded-lg border border-borderDark">
+                        <div class="flex items-center justify-between font-bold text-gray-200">
+                            <span>الحركة والتحويل (Motion)</span>
+                            <button onclick="addKeyframe('transform')"
+                                class="text-cyan-400 hover:text-cyan-300 text-[10px] bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/30">
+                                <i class="fa-solid fa-diamond mr-1"></i> Keyframe
+                            </button>
+                        </div>
+
+                        <!-- Position X & Y -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[10px] text-gray-400 block mb-1">الموقع X</label>
+                                <input type="number" id="propPosX" value="0"
+                                    onchange="updateSelectedClipProperty('posX', this.value)"
+                                    class="w-full bg-panelBg border border-borderDark rounded px-2 py-1 text-cyan-300 font-mono">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-gray-400 block mb-1">الموقع Y</label>
+                                <input type="number" id="propPosY" value="0"
+                                    onchange="updateSelectedClipProperty('posY', this.value)"
+                                    class="w-full bg-panelBg border border-borderDark rounded px-2 py-1 text-cyan-300 font-mono">
+                            </div>
+                        </div>
+
+                        <!-- Scale & Rotation -->
+                        <div>
+                            <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+                                <span>الحجم (Scale)</span>
+                                <span id="valScale" class="text-cyan-400 font-mono">100%</span>
+                            </div>
+                            <input type="range" id="propScale" min="10" max="300" value="100"
+                                oninput="updateSelectedClipProperty('scale', this.value)"
+                                class="w-full h-1 accent-cyan-400 range-slider">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+                                <span>الدوران (Rotation)</span>
+                                <span id="valRotation" class="text-cyan-400 font-mono">0°</span>
+                            </div>
+                            <input type="range" id="propRotation" min="-180" max="180" value="0"
+                                oninput="updateSelectedClipProperty('rotation', this.value)"
+                                class="w-full h-1 accent-cyan-400 range-slider">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+                                <span>الشفافية (Opacity)</span>
+                                <span id="valOpacity" class="text-cyan-400 font-mono">100%</span>
+                            </div>
+                            <input type="range" id="propOpacity" min="0" max="100" value="100"
+                                oninput="updateSelectedClipProperty('opacity', this.value)"
+                                class="w-full h-1 accent-cyan-400 range-slider">
+                        </div>
+                    </div>
+
+                    <!-- Chroma Key / Green Screen Panel -->
+                    <div class="space-y-2 bg-darkBg/60 p-3 rounded-lg border border-borderDark">
+                        <div class="flex items-center justify-between font-bold text-gray-200">
+                            <span>عزل الكروما (Chroma Key)</span>
+                            <input type="checkbox" id="propChromaEnable"
+                                onchange="updateSelectedClipProperty('chromaEnable', this.checked)"
+                                class="accent-cyan-400">
+                        </div>
+                        <div class="flex items-center gap-2 pt-1">
+                            <label class="text-[10px] text-gray-400">لون العزل:</label>
+                            <input type="color" id="propChromaColor" value="#00ff00"
+                                onchange="updateSelectedClipProperty('chromaColor', this.value)"
+                                class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+                            <span class="text-[10px] text-gray-400">التسامح:</span>
+                            <input type="range" id="propChromaTol" min="1" max="100" value="30"
+                                oninput="updateSelectedClipProperty('chromaTol', this.value)"
+                                class="w-20 h-1 accent-cyan-400">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLOR & LUMETRI PANEL -->
+                <div id="insp-content-color" class="tab-content hidden space-y-3">
+                    <div class="font-bold text-cyan-400 text-xs">تصحيح الألوان السينمائي (Lumetri Color)</div>
+
+                    <!-- Color Sliders -->
+                    <div class="space-y-3 bg-darkBg/60 p-3 rounded-lg border border-borderDark">
+                        <div>
+                            <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+                                <span>السطوع (Exposure)</span>
+                                <span id="valExposure" class="text-cyan-300 font-mono">0</span>
+                            </div>
+                            <input type="range" id="propExposure" min="-100" max="100" value="0"
+                                oninput="updateSelectedClipProperty('exposure', this.value)"
+                                class="w-full h-1 accent-cyan-400 range-slider">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+                                <span>التباين (Contrast)</span>
+                                <span id="valContrast" class="text-cyan-300 font-mono">0</span>
+                            </div>
+                            <input type="range" id="propContrast" min="-100" max="100" value="0"
+                                oninput="updateSelectedClipProperty('contrast', this.value)"
+                                class="w-full h-1 accent-cyan-400 range-slider">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+                                <span>التشبع (Saturation)</span>
+                                <span id="valSaturation" class="text-cyan-300 font-mono">100%</span>
+                            </div>
+                            <input type="range" id="propSaturation" min="0" max="200" value="100"
+                                oninput="updateSelectedClipProperty('saturation', this.value)"
+                                class="w-full h-1 accent-cyan-400 range-slider">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+                                <span>حرارة اللون (Temperature)</span>
+                                <span id="valTemp" class="text-cyan-300 font-mono">0</span>
+                            </div>
+                            <input type="range" id="propTemp" min="-50" max="50" value="0"
+                                oninput="updateSelectedClipProperty('temp', this.value)"
+                                class="w-full h-1 accent-cyan-400 range-slider">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+                                <span>ضبابية / حِدة (Blur)</span>
+                                <span id="valBlur" class="text-cyan-300 font-mono">0px</span>
+                            </div>
+                            <input type="range" id="propBlur" min="0" max="20" value="0"
+                                oninput="updateSelectedClipProperty('blur', this.value)"
+                                class="w-full h-1 accent-cyan-400 range-slider">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AUDIO INSPECTOR PANEL -->
+                <div id="insp-content-audio" class="tab-content hidden space-y-3">
+                    <div class="font-bold text-cyan-400 text-xs">خصائص الصوت والمكساج</div>
+                    <div class="space-y-3 bg-darkBg/60 p-3 rounded-lg border border-borderDark">
+                        <div>
+                            <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+                                <span>مستوى الصوت (Volume dB)</span>
+                                <span id="valVolume" class="text-cyan-300 font-mono">100%</span>
+                            </div>
+                            <input type="range" id="propVolume" min="0" max="200" value="100"
+                                oninput="updateSelectedClipProperty('volume', this.value)"
+                                class="w-full h-1 accent-cyan-400 range-slider">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+                                <span>سرعة التشغيل (Speed)</span>
+                                <span id="valSpeed" class="text-cyan-300 font-mono">1.0x</span>
+                            </div>
+                            <input type="range" id="propSpeed" min="25" max="300" value="100"
+                                oninput="updateSelectedClipProperty('speed', this.value)"
+                                class="w-full h-1 accent-cyan-400 range-slider">
+                        </div>
+
+                        <div>
+                            <label class="text-[10px] text-gray-400 block mb-1">تلاشي ظهور / اختفاء (Fade
+                                In/Out)</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" id="propFadeIn" placeholder="Fade In (s)" min="0" max="5"
+                                    step="0.1" onchange="updateSelectedClipProperty('fadeIn', this.value)"
+                                    class="bg-panelBg border border-borderDark rounded px-2 py-1 text-gray-200">
+                                <input type="number" id="propFadeOut" placeholder="Fade Out (s)" min="0" max="5"
+                                    step="0.1" onchange="updateSelectedClipProperty('fadeOut', this.value)"
+                                    class="bg-panelBg border border-borderDark rounded px-2 py-1 text-gray-200">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- MULTI-TRACK TIMELINE SECTION -->
+    <footer class="h-64 bg-panelBg border-t border-borderDark flex flex-col shrink-0 relative z-20">
+
+        <!-- Timeline ToolBar -->
+        <div
+            class="h-9 bg-panelHeader border-b border-borderDark flex items-center justify-between px-3 text-xs shrink-0">
+            <!-- Left Edit Tools -->
+            <div class="flex items-center gap-1">
+                <button onclick="setTimelineTool('select')" id="tool-select"
+                    class="tool-btn active p-1.5 px-2.5 rounded bg-cyan-500/20 text-cyan-300 font-medium flex items-center gap-1">
+                    <i class="fa-solid fa-arrow-pointer"></i> <span>تحديد (V)</span>
+                </button>
+                <button onclick="setTimelineTool('split')" id="tool-split"
+                    class="tool-btn p-1.5 px-2.5 rounded hover:bg-gray-800 text-gray-400 flex items-center gap-1">
+                    <i class="fa-solid fa-scissors"></i> <span>قص (S)</span>
+                </button>
+                <button onclick="splitSelectedClip()" class="p-1.5 hover:bg-gray-800 text-gray-300 rounded"
+                    title="قص عند مؤشر القراءة">
+                    <i class="fa-solid fa-slash-back"></i>
+                </button>
+                <button onclick="deleteSelectedClip()" class="p-1.5 hover:bg-red-500/20 text-red-400 rounded"
+                    title="حذف العنصر المالي">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+                <div class="h-3 w-[1px] bg-borderDark mx-1"></div>
+                <button onclick="addTimelineMarker()" class="p-1.5 hover:bg-gray-800 text-amber-400 rounded"
+                    title="إضافة علامة ماركر (M)">
+                    <i class="fa-solid fa-bookmark"></i>
+                </button>
+            </div>
+
+            <!-- Timeline Zoom & Fit Controls -->
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass-minus text-gray-500"></i>
+                    <input type="range" id="timelineZoomSlider" min="20" max="200" value="50"
+                        oninput="updateTimelineZoom(this.value)" class="w-24 h-1 accent-cyan-400 cursor-pointer">
+                    <i class="fa-solid fa-magnifying-glass-plus text-gray-500"></i>
+                </div>
+                <button onclick="fitTimelineZoom()" class="text-gray-400 hover:text-white"><i
+                        class="fa-solid fa-arrows-left-right-to-line"></i></button>
+            </div>
+        </div>
+
+        <!-- Timeline Ruler & Playhead Container -->
+        <div class="flex-1 flex overflow-hidden relative" id="timelineMainContainer">
+
+            <!-- Left Track Header Controls (Fixed) -->
+            <div
+                class="w-36 bg-panelHeader border-l border-borderDark flex flex-col shrink-0 z-20 text-[11px] font-medium text-gray-400">
+                <div
+                    class="h-6 border-b border-borderDark bg-darkBg/60 flex items-center px-2 text-[10px] font-bold text-gray-500">
+                    المسارات (TRACKS)
+                </div>
+                <!-- Track Headers -->
+                <div class="flex-1 overflow-hidden flex flex-col">
+                    <div class="h-9 border-b border-borderDark flex items-center justify-between px-2 bg-panelBg">
+                        <span class="text-amber-300 flex items-center gap-1"><i
+                                class="fa-solid fa-closed-captioning"></i> T2 الترجمة</span>
+                        <button onclick="toggleTrackMute('T2')" class="hover:text-white"><i
+                                class="fa-solid fa-eye text-xs"></i></button>
+                    </div>
+                    <div class="h-9 border-b border-borderDark flex items-center justify-between px-2 bg-panelBg">
+                        <span class="text-cyan-300 flex items-center gap-1"><i class="fa-solid fa-font"></i> T1
+                            النصوص</span>
+                        <button onclick="toggleTrackMute('T1')" class="hover:text-white"><i
+                                class="fa-solid fa-eye text-xs"></i></button>
+                    </div>
+                    <div class="h-9 border-b border-borderDark flex items-center justify-between px-2 bg-panelBg">
+                        <span class="text-purple-300 flex items-center gap-1"><i class="fa-solid fa-layer-group"></i> V2
+                            التراكب</span>
+                        <button onclick="toggleTrackMute('V2')" class="hover:text-white"><i
+                                class="fa-solid fa-eye text-xs"></i></button>
+                    </div>
+                    <div class="h-9 border-b border-borderDark flex items-center justify-between px-2 bg-panelBg">
+                        <span class="text-blue-300 flex items-center gap-1"><i class="fa-solid fa-video"></i> V1
+                            الفيديو</span>
+                        <button onclick="toggleTrackMute('V1')" class="hover:text-white"><i
+                                class="fa-solid fa-eye text-xs"></i></button>
+                    </div>
+                    <div class="h-9 border-b border-borderDark flex items-center justify-between px-2 bg-panelBg">
+                        <span class="text-emerald-300 flex items-center gap-1"><i class="fa-solid fa-music"></i> A1
+                            الصوت</span>
+                        <button onclick="toggleTrackMute('A1')" class="hover:text-white"><i
+                                class="fa-solid fa-volume-high text-xs"></i></button>
+                    </div>
+                    <div class="h-9 border-b border-borderDark flex items-center justify-between px-2 bg-panelBg">
+                        <span class="text-red-300 flex items-center gap-1"><i class="fa-solid fa-microphone"></i> A2
+                            المايك</span>
+                        <button onclick="toggleTrackMute('A2')" class="hover:text-white"><i
+                                class="fa-solid fa-volume-high text-xs"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scrollable Timeline Track Area -->
+            <div id="timelineScrollArea"
+                class="flex-1 overflow-x-auto overflow-y-hidden relative bg-darkBg timeline-grid cursor-crosshair">
+
+                <!-- Time Ruler Bar -->
+                <div id="timeRuler"
+                    class="h-6 border-b border-borderDark bg-panelHeader/90 sticky top-0 z-10 w-[2000px] flex items-center text-[9px] font-mono text-gray-500 pointer-events-auto">
+                    <!-- Ticks dynamically generated in JavaScript -->
+                </div>
+
+                <!-- Interactive Playhead Line -->
+                <div id="playhead"
+                    class="absolute top-0 bottom-0 w-[2px] bg-cyan-400 z-30 pointer-events-none transition-none shadow-[0_0_8px_rgba(0,242,254,0.8)]">
+                    <div class="w-3 h-3 bg-cyan-400 rotate-45 -translate-x-[5px] -top-1 absolute rounded-sm shadow">
+                    </div>
+                </div>
+
+                <!-- Track Lanes Container -->
+                <div class="w-[2000px] flex flex-col relative" id="trackLanesContainer">
+                    <div id="track-T2" class="track-lane h-9 border-b border-borderDark/40 relative" data-track="T2">
+                    </div>
+                    <div id="track-T1" class="track-lane h-9 border-b border-borderDark/40 relative" data-track="T1">
+                    </div>
+                    <div id="track-V2" class="track-lane h-9 border-b border-borderDark/40 relative" data-track="V2">
+                    </div>
+                    <div id="track-V1" class="track-lane h-9 border-b border-borderDark/40 relative" data-track="V1">
+                    </div>
+                    <div id="track-A1" class="track-lane h-9 border-b border-borderDark/40 relative" data-track="A1">
+                    </div>
+                    <div id="track-A2" class="track-lane h-9 border-b border-borderDark/40 relative" data-track="A2">
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- EXPORT VIDEO DIALOG MODAL -->
+    <div id="exportModal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center hidden">
+        <div class="bg-panelBg border border-borderDark rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-borderDark pb-3">
+                <h3
+                    class="font-bold text-lg text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 flex items-center gap-2">
+                    <i class="fa-solid fa-file-video"></i> تصدير الفيديو النهائي (Export Render)
+                </h3>
+                <button onclick="closeExportModal()" class="text-gray-400 hover:text-white"><i
+                        class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="space-y-4 text-xs">
+                <div>
+                    <label class="text-gray-300 font-medium block mb-1">اسم الملف Export Name:</label>
+                    <input type="text" id="exportFileName" value="AuraCut_Project_Render"
+                        class="w-full bg-darkBg border border-borderDark rounded-lg px-3 py-2 text-cyan-300 font-bold">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-gray-300 font-medium block mb-1">الجودة والدقة (Resolution):</label>
+                        <select id="exportRes"
+                            class="w-full bg-darkBg border border-borderDark rounded-lg px-3 py-2 text-gray-200">
+                            <option value="1080p">1080p Full HD (1920x1080)</option>
+                            <option value="720p">720p HD (1280x720)</option>
+                            <option value="4k">4K Ultra HD (3840x2160)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-gray-300 font-medium block mb-1">معدل الإطارات (FPS):</label>
+                        <select id="exportFps"
+                            class="w-full bg-darkBg border border-borderDark rounded-lg px-3 py-2 text-gray-200">
+                            <option value="30">30 FPS (قياسي)</option>
+                            <option value="60">60 FPS (سلاسة عالية)</option>
+                            <option value="24">24 FPS (سليمائي)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Progress Render Bar -->
+                <div id="renderProgressBox" class="hidden space-y-2 pt-2">
+                    <div class="flex justify-between text-xs text-cyan-300 font-bold">
+                        <span>جاري الريندر والتصدير...</span>
+                        <span id="renderPercent">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-darkBg rounded-full overflow-hidden">
+                        <div id="renderProgressBar"
+                            class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 w-0 transition-all duration-150">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-3 border-t border-borderDark">
+                <button onclick="closeExportModal()"
+                    class="px-4 py-2 bg-darkBg hover:bg-gray-800 text-gray-300 font-bold text-xs rounded-lg">إلغاء</button>
+                <button onclick="startRealExportRender()" id="btnStartExport"
+                    class="px-5 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-extrabold text-xs rounded-lg shadow-lg shadow-cyan-500/30 flex items-center gap-2">
+                    <i class="fa-solid fa-play"></i> بدء التصدير والتنزيل
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI SCRIPTWRITER MODAL -->
+    <div id="aiScriptModal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center hidden">
+        <div class="bg-panelBg border border-purple-500/40 rounded-2xl w-full max-w-xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-borderDark pb-3">
+                <h3 class="font-bold text-base text-purple-300 flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> مساعد كتابة سكريبت سيناريو الفيديو AI
+                </h3>
+                <button onclick="closeAIScriptModal()" class="text-gray-400 hover:text-white"><i
+                        class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="text-gray-300 block mb-1 font-medium">ما موضوع الفيديو الخاص بك؟</label>
+                    <input type="text" id="aiTopicInput"
+                        placeholder="مثال: 5 نصائح لزيادة الإنتاجية والتركيز في العمل..."
+                        class="w-full bg-darkBg border border-borderDark rounded-lg px-3 py-2 text-gray-200">
+                </div>
+
+                <div class="flex justify-end">
+                    <button onclick="generateAIScriptGemini()" id="btnGenerateScript"
+                        class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-lg flex items-center gap-2">
+                        <i class="fa-solid fa-robot"></i> توليد بالذكاء الاصطناعي
+                    </button>
+                </div>
+
+                <div>
+                    <label class="text-gray-400 block mb-1">السيناريو المقترح والترجمة:</label>
+                    <textarea id="aiScriptOutput" rows="6" readonly
+                        class="w-full bg-darkBg border border-borderDark rounded-lg p-3 font-sans text-purple-200 leading-relaxed"
+                        placeholder="سيظهر السكريبت المولد هنا..."></textarea>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 border-t border-borderDark pt-3">
+                <button onclick="applyAIScriptToTimeline()"
+                    class="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs rounded-lg">إضافة
+                    الترجمات للتايم لاين</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- KEYBOARD SHORTCUTS MODAL -->
+    <div id="shortcutsModal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center hidden">
+        <div class="bg-panelBg border border-borderDark rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-borderDark pb-3">
+                <h3 class="font-bold text-base text-cyan-300 flex items-center gap-2">
+                    <i class="fa-solid fa-keyboard"></i> اختصارات لوحة المفاتيح
+                </h3>
+                <button onclick="toggleShortcutsModal()" class="text-gray-400 hover:text-white"><i
+                        class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="space-y-2 text-xs text-gray-300">
+                <div class="flex justify-between"><span>تشغيل / إيقاف مؤقت</span><span class="text-gray-500 font-mono">Space</span></div>
+                <div class="flex justify-between"><span>قص عند المؤشر</span><span class="text-gray-500 font-mono">S</span></div>
+                <div class="flex justify-between"><span>حذف العنصر المحدد</span><span class="text-gray-500 font-mono">Delete</span></div>
+                <div class="flex justify-between"><span>مشروع جديد</span><span class="text-gray-500 font-mono">Ctrl+N</span></div>
+                <div class="flex justify-between"><span>استيراد وسائط</span><span class="text-gray-500 font-mono">Ctrl+I</span></div>
+                <div class="flex justify-between"><span>تصدير الفيديو</span><span class="text-gray-500 font-mono">Ctrl+M</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Application State
+        const state = {
+            aspectRatio: '16:9',
+            canvasWidth: 1280,
+            canvasHeight: 720,
+            currentTime: 0, // in seconds
+            duration: 30, // max sequence duration in seconds
+            isPlaying: false,
+            fps: 30,
+            zoom: 1,
+            snapEnabled: true,
+            selectedClipId: null,
+            timelineZoom: 50, // px per second
+            tool: 'select',
+            clips: [], // List of loaded clips on timeline
+            markers: [],
+            activeTab: 'media',
+            activeInspectorTab: 'video',
+            isRecordingVoice: false,
+            mediaRecorder: null,
+            recordedAudioChunks: [],
+            undoStack: [],
+            redoStack: [],
+            masterVolume: 80,
+            loopEnabled: false,
+            trackMute: { T1: false, T2: false, V1: false, V2: false, A1: false, A2: false }
+        };
+
+        // DOM Element References
+        const canvas = document.getElementById('previewCanvas');
+        const ctx = canvas.getContext('2d');
+        const playhead = document.getElementById('playhead');
+        const timecodeDisplay = document.getElementById('timecodeDisplay');
+        const trackLanesContainer = document.getElementById('trackLanesContainer');
+        const transformBox = document.getElementById('transformBoundingBox');
+
+        // Preloaded Demo Assets
+        const sampleAssets = [
+            { id: 'stock-1', name: 'Cyber City Loop', type: 'video', url: 'https://assets.mixkit.co/videos/preview/mixkit-futuristic-city-with-traffic-41551-large.mp4', duration: 10, thumb: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=200&q=80' },
+            { id: 'stock-2', name: 'Nature Forest Flow', type: 'video', url: 'https://assets.mixkit.co/videos/preview/mixkit-forest-stream-in-the-sunlight-529-large.mp4', duration: 8, thumb: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=200&q=80' },
+            { id: 'audio-1', name: 'Cyberpunk Synth Wave', type: 'audio', url: '', duration: 15, author: 'AuraStudio' }
+        ];
+
+        window.onload = () => {
+            initCanvas();
+            renderTimeRuler();
+            loadStockLibrary();
+            setupEventListeners();
+            startAnimationFrameLoop();
+
+            // Add default initial video clip
+            addClipToTimeline({
+                id: 'clip-' + Date.now(),
+                name: 'Neon Cyber City',
+                type: 'video',
+                track: 'V1',
+                startTime: 0,
+                duration: 10,
+                color: '#3b82f6',
+                mediaUrl: sampleAssets[0].url,
+                // Properties
+                posX: 0, posY: 0, scale: 100, rotation: 0, opacity: 100,
+                exposure: 0, contrast: 0, saturation: 100, temp: 0, blur: 0,
+                volume: 100, speed: 100,
+                chromaEnable: false, chromaColor: '#00ff00', chromaTol: 30
+            });
+        };
+
+        function initCanvas() {
+            canvas.width = state.canvasWidth;
+            canvas.height = state.canvasHeight;
+            resizeCanvasDisplay();
+        }
+
+        function resizeCanvasDisplay() {
+            const viewport = document.getElementById('viewportStage');
+            const maxW = viewport.clientWidth - 40;
+            const maxH = viewport.clientHeight - 40;
+
+            let w = state.canvasWidth;
+            let h = state.canvasHeight;
+            const ratio = w / h;
+
+            if (w > maxW) {
+                w = maxW;
+                h = w / ratio;
+            }
+            if (h > maxH) {
+                h = maxH;
+                w = h * ratio;
+            }
+
+            canvas.style.width = `${w}px`;
+            canvas.style.height = `${h}px`;
+            document.getElementById('canvasResLabel').innerText = `${state.canvasWidth} x ${state.canvasHeight} (${state.aspectRatio})`;
+        }
+
+        function startAnimationFrameLoop() {
+            function renderStep() {
+                if (state.isPlaying) {
+                    state.currentTime += 1 / state.fps;
+                    if (state.currentTime >= state.duration) {
+                        if (state.loopEnabled) {
+                            state.currentTime = 0;
+                        } else {
+                            state.currentTime = state.duration;
+                            state.isPlaying = false;
+                            const icon = document.getElementById('playIcon');
+                            if (icon) icon.className = 'fa-solid fa-play text-sm mr-0.5';
+                        }
+                    }
+                    updatePlayheadPosition();
+                }
+
+                drawCanvasFrame();
+                requestAnimationFrame(renderStep);
+            }
+            requestAnimationFrame(renderStep);
+        }
+
+        function drawCanvasFrame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#0a0b0d';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Render visible clips at state.currentTime (Sorted by Track Hierarchy: V1 -> V2 -> T1 -> T2)
+            const activeClips = state.clips.filter(clip =>
+                !state.trackMute[clip.track] &&
+                state.currentTime >= clip.startTime &&
+                state.currentTime < (clip.startTime + clip.duration)
+            );
+
+            // Sort tracks: V1 first, then V2, then T1, T2
+            const trackOrder = ['V1', 'V2', 'A1', 'A2', 'T1', 'T2'];
+            activeClips.sort((a, b) => trackOrder.indexOf(a.track) - trackOrder.indexOf(b.track));
+
+            activeClips.forEach(clip => {
+                ctx.save();
+
+                // Motion transformations
+                const centerX = canvas.width / 2 + (clip.posX || 0);
+                const centerY = canvas.height / 2 + (clip.posY || 0);
+                ctx.translate(centerX, centerY);
+                ctx.rotate(((clip.rotation || 0) * Math.PI) / 180);
+                const scaleVal = (clip.scale || 100) / 100;
+                ctx.scale(scaleVal, scaleVal);
+                ctx.globalAlpha = (clip.opacity || 100) / 100;
+
+                // Lumetri CSS Filters simulation
+                let filters = [];
+                if (clip.exposure) filters.push(`brightness(${100 + Number(clip.exposure)}%)`);
+                if (clip.contrast) filters.push(`contrast(${100 + Number(clip.contrast)}%)`);
+                if (clip.saturation) filters.push(`saturate(${clip.saturation}%)`);
+                if (clip.blur) filters.push(`blur(${clip.blur}px)`);
+                if (clip.temp) filters.push(`sepia(${Math.abs(clip.temp)}%)`);
+                ctx.filter = filters.length > 0 ? filters.join(' ') : 'none';
+
+                // Render Video / Visual Elements
+                if (clip.type === 'video') {
+                    // Simulated Procedural Canvas Artwork / Video background for preview stability
+                    const gradient = ctx.createLinearGradient(-canvas.width / 2, -canvas.height / 2, canvas.width / 2, canvas.height / 2);
+                    gradient.addColorStop(0, '#0f172a');
+                    gradient.addColorStop(0.5, '#0284c7');
+                    gradient.addColorStop(1, '#38bdf8');
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(-canvas.width / 2, -canvas.height / 2, canvas.width, canvas.height);
+
+                    // Dynamic Moving Graphics inside canvas
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 36px Tajawal';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(clip.name, 0, 0);
+                } else if (clip.type === 'text') {
+                    ctx.fillStyle = clip.color || '#00f2fe';
+                    ctx.font = 'bold 48px Tajawal, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(clip.textContent || clip.name, 0, 0);
+                }
+
+                ctx.restore();
+            });
+        }
+
+        function renderTimeRuler() {
+            const timeRuler = document.getElementById('timeRuler');
+            timeRuler.innerHTML = '';
+            const totalSeconds = state.duration;
+
+            for (let i = 0; i <= totalSeconds; i++) {
+                const tick = document.createElement('div');
+                tick.className = 'absolute border-r border-borderDark text-[9px] pl-1 font-mono text-gray-500';
+                tick.style.left = `${i * state.timelineZoom}px`;
+                tick.style.height = '100%';
+                tick.innerText = `00:${i < 10 ? '0' + i : i}`;
+                timeRuler.appendChild(tick);
+            }
+        }
+
+        function updatePlayheadPosition() {
+            const pos = state.currentTime * state.timelineZoom;
+            playhead.style.transform = `translateX(${pos}px)`;
+
+            // Format Timecode 00:00:00:00
+            const secs = Math.floor(state.currentTime);
+            const frames = Math.floor((state.currentTime % 1) * state.fps);
+            timecodeDisplay.innerText = `00:00:${secs < 10 ? '0' + secs : secs}:${frames < 10 ? '0' + frames : frames}`;
+        }
+
+        function addClipToTimeline(clip) {
+            pushHistory();
+            state.clips.push(clip);
+            renderClipOnTimeline(clip);
+        }
+
+        function pushHistory() {
+            state.undoStack.push(JSON.parse(JSON.stringify(state.clips)));
+            if (state.undoStack.length > 50) state.undoStack.shift();
+            state.redoStack = [];
+        }
+
+        function undoAction() {
+            if (!state.undoStack.length) return;
+            state.redoStack.push(JSON.parse(JSON.stringify(state.clips)));
+            state.clips = state.undoStack.pop();
+            state.selectedClipId = null;
+            rebuildTimeline();
+        }
+
+        function redoAction() {
+            if (!state.redoStack.length) return;
+            state.undoStack.push(JSON.parse(JSON.stringify(state.clips)));
+            state.clips = state.redoStack.pop();
+            state.selectedClipId = null;
+            rebuildTimeline();
+        }
+
+        function renderClipOnTimeline(clip) {
+            const lane = document.getElementById(`track-${clip.track}`);
+            if (!lane) return;
+
+            const clipEl = document.createElement('div');
+            clipEl.id = `el-${clip.id}`;
+            clipEl.className = `timeline-clip absolute h-7 top-1 rounded border border-white/20 text-[10px] font-bold px-2 flex items-center justify-between cursor-pointer select-none transition-all shadow-md`;
+            clipEl.style.left = `${clip.startTime * state.timelineZoom}px`;
+            clipEl.style.width = `${clip.duration * state.timelineZoom}px`;
+            clipEl.style.backgroundColor = getTrackColor(clip.track);
+
+            clipEl.innerHTML = `
+                <div class="clip-handle left-0 absolute top-0 bottom-0 bg-white/40"></div>
+                <span class="truncate text-white drop-shadow">${clip.name}</span>
+                <div class="clip-handle right-0 absolute top-0 bottom-0 bg-white/40"></div>
+            `;
+
+            clipEl.onclick = (e) => {
+                e.stopPropagation();
+                selectClip(clip.id);
+            };
+
+            lane.appendChild(clipEl);
+        }
+
+        function getTrackColor(track) {
+            switch (track) {
+                case 'T2': return '#b45309';
+                case 'T1': return '#0284c7';
+                case 'V2': return '#7e22ce';
+                case 'V1': return '#2563eb';
+                case 'A1': return '#059669';
+                case 'A2': return '#dc2626';
+                default: return '#4b5563';
+            }
+        }
+
+        function rebuildTimeline() {
+            document.querySelectorAll('.track-lane').forEach(lane => lane.innerHTML = '');
+            state.clips.forEach(renderClipOnTimeline);
+            renderTimeRuler();
+            updatePlayheadPosition();
+        }
+
+        function selectClip(clipId) {
+            state.selectedClipId = clipId;
+            document.querySelectorAll('.timeline-clip').forEach(el => el.classList.remove('ring-2', 'ring-cyan-400', 'neon-border'));
+
+            const clipEl = document.getElementById(`el-${clipId}`);
+            if (clipEl) clipEl.classList.add('ring-2', 'ring-cyan-400', 'neon-border');
+
+            const clip = state.clips.find(c => c.id === clipId);
+            if (clip) updateInspectorValues(clip);
+        }
+
+        function updateInspectorValues(clip) {
+            document.getElementById('propPosX').value = clip.posX || 0;
+            document.getElementById('propPosY').value = clip.posY || 0;
+            document.getElementById('propScale').value = clip.scale || 100;
+            document.getElementById('valScale').innerText = `${clip.scale || 100}%`;
+            document.getElementById('propRotation').value = clip.rotation || 0;
+            document.getElementById('valRotation').innerText = `${clip.rotation || 0}°`;
+            document.getElementById('propOpacity').value = clip.opacity || 100;
+            document.getElementById('valOpacity').innerText = `${clip.opacity || 100}%`;
+
+            // Lumetri Color
+            document.getElementById('propExposure').value = clip.exposure || 0;
+            document.getElementById('propContrast').value = clip.contrast || 0;
+            document.getElementById('propSaturation').value = clip.saturation || 100;
+            document.getElementById('propBlur').value = clip.blur || 0;
+        }
+
+        function updateSelectedClipProperty(prop, value) {
+            if (!state.selectedClipId) return;
+            const clip = state.clips.find(c => c.id === state.selectedClipId);
+            if (clip) {
+                clip[prop] = value;
+                selectClip(clip.id);
+            }
+        }
+
+        async function generateAIScriptGemini() {
+            const topic = document.getElementById('aiTopicInput').value;
+            if (!topic) return;
+
+            const btn = document.getElementById('btnGenerateScript');
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري التوليد...`;
+
+            try {
+                const userPrompt = `اكتب سكريبت فيديو قصير جذاب وتفاعلي لمقاطع Reels/TikTok حول موضوع: "${topic}". صمم السكريبت في 3 جمل قصيرة مدهشة كترجمة تلقائية.`;
+                const apiKey = ""; // Canvas runtime automatically supplies valid key
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: userPrompt }] }]
+                    })
+                });
+
+                const result = await response.json();
+                const scriptText = result.candidates?.[0]?.content?.parts?.[0]?.text || "الخطوة الأولى: ابدأ بفكرة مذهلة!\nالخطوة الثانية: استخدم برامج التعديل الاحترافية.";
+                document.getElementById('aiScriptOutput').value = scriptText;
+            } catch (err) {
+                document.getElementById('aiScriptOutput').value = "خطأ في الاتصال بالذكاء الاصطناعي. يرجى المحاولة مرة أخرى.";
+            } finally {
+                btn.innerHTML = `<i class="fa-solid fa-robot"></i> توليد بالذكاء الاصطناعي`;
+            }
+        }
+
+        function applyAIScriptToTimeline() {
+            const text = document.getElementById('aiScriptOutput').value;
+            if (!text) return;
+
+            const lines = text.split('\n').filter(l => l.trim().length > 0);
+            let time = 0;
+            lines.forEach((line, index) => {
+                addClipToTimeline({
+                    id: 'sub-' + Date.now() + index,
+                    name: line.substring(0, 15) + '...',
+                    textContent: line,
+                    type: 'text',
+                    track: 'T2',
+                    startTime: time,
+                    duration: 3,
+                    color: '#f59e0b'
+                });
+                time += 3.5;
+            });
+
+            closeAIScriptModal();
+        }
+
+        async function toggleVoiceRecording() {
+            const btn = document.getElementById('btnRecordVoice');
+            const txt = document.getElementById('recordBtnText');
+            const timer = document.getElementById('recordTimer');
+
+            if (!state.isRecordingVoice) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    state.mediaRecorder = new MediaRecorder(stream);
+                    state.recordedAudioChunks = [];
+
+                    state.mediaRecorder.ondataavailable = e => state.recordedAudioChunks.push(e.data);
+                    state.mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(state.recordedAudioChunks, { type: 'audio/mp3' });
+                        const audioUrl = URL.createObjectURL(audioBlob);
+
+                        addClipToTimeline({
+                            id: 'voice-' + Date.now(),
+                            name: 'تعليق صوتي مباشر',
+                            type: 'audio',
+                            track: 'A2',
+                            startTime: state.currentTime,
+                            duration: 5,
+                            audioUrl: audioUrl
+                        });
+                    };
+
+                    state.mediaRecorder.start();
+                    state.isRecordingVoice = true;
+                    txt.innerText = 'إيقاف التسجيل';
+                    btn.classList.add('bg-red-600', 'text-white');
+                    timer.classList.remove('hidden');
+                } catch (err) {
+                    alert('يرجى سماح الوصول للميكروفون لتسجيل التعليق الصوتي.');
+                }
+            } else {
+                state.mediaRecorder.stop();
+                state.isRecordingVoice = false;
+                txt.innerText = 'بدء التسجيل الآن';
+                btn.classList.remove('bg-red-600', 'text-white');
+                timer.classList.add('hidden');
+            }
+        }
+
+        function openExportModal() { document.getElementById('exportModal').classList.remove('hidden'); }
+        function closeExportModal() { document.getElementById('exportModal').classList.add('hidden'); }
+        function openAIScriptModal() { document.getElementById('aiScriptModal').classList.remove('hidden'); }
+        function closeAIScriptModal() { document.getElementById('aiScriptModal').classList.add('hidden'); }
+
+        function startRealExportRender() {
+            const box = document.getElementById('renderProgressBox');
+            const bar = document.getElementById('renderProgressBar');
+            const pct = document.getElementById('renderPercent');
+            const startBtn = document.getElementById('btnStartExport');
+            box.classList.remove('hidden');
+
+            if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+                alert('متصفحك لا يدعم تسجيل الفيديو من الكانفاس (captureStream / MediaRecorder). جرّب نسخة حديثة من Chrome أو Edge.');
+                box.classList.add('hidden');
+                return;
+            }
+
+            const exportFps = Number(document.getElementById('exportFps')?.value || 30);
+            const mimeCandidates = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+            const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+
+            const wasPlaying = state.isPlaying;
+            const stream = canvas.captureStream(exportFps);
+            const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+            const chunks = [];
+            recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+
+            const renderDuration = Math.max(state.duration, 1);
+            state.currentTime = 0;
+            state.isPlaying = true;
+            if (startBtn) startBtn.disabled = true;
+
+            recorder.onstop = () => {
+                state.isPlaying = wasPlaying;
+                if (startBtn) startBtn.disabled = false;
+                const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                const baseName = (document.getElementById('exportFileName').value || 'AuraCut_Project_Render').trim();
+                // ملاحظة: متصفحات لا تدعم بشكل موثوق تسجيل MP4 عبر MediaRecorder، فنحفظ الفيديو
+                // الحقيقي كـ WebM (قابل للتشغيل فعلياً) بدل تسمية صورة PNG كملف mp4 وهمي.
+                link.download = `${baseName}.webm`;
+                link.href = url;
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 2000);
+                setTimeout(closeExportModal, 400);
+            };
+
+            recorder.start();
+            const startedAt = performance.now();
+            const tick = setInterval(() => {
+                const elapsed = (performance.now() - startedAt) / 1000;
+                const progress = Math.min(100, Math.round((elapsed / renderDuration) * 100));
+                bar.style.width = `${progress}%`;
+                pct.innerText = `${progress}%`;
+                if (elapsed >= renderDuration) {
+                    clearInterval(tick);
+                    recorder.stop();
+                }
+            }, 100);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active', 'border-cyan-400', 'text-cyan-400'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) activeBtn.classList.add('active', 'border-cyan-400', 'text-cyan-400');
+            const activeContent = document.getElementById(`content-${tabId}`);
+            if (activeContent) activeContent.classList.remove('hidden');
+        }
+
+        function switchInspectorTab(tabId) {
+            document.querySelectorAll('.insp-btn').forEach(btn => btn.classList.remove('active', 'border-cyan-400', 'text-cyan-400'));
+            document.querySelectorAll('#insp-content-video, #insp-content-color, #insp-content-audio').forEach(c => c.classList.add('hidden'));
+
+            const btn = document.getElementById(`insp-tab-${tabId}`);
+            if (btn) btn.classList.add('active', 'border-cyan-400', 'text-cyan-400');
+            const content = document.getElementById(`insp-content-${tabId}`);
+            if (content) content.classList.remove('hidden');
+        }
+
+        function togglePlay() {
+            state.isPlaying = !state.isPlaying;
+            document.getElementById('playIcon').className = state.isPlaying ? 'fa-solid fa-pause text-sm' : 'fa-solid fa-play text-sm mr-0.5';
+        }
+
+        function seekToStart() { state.currentTime = 0; updatePlayheadPosition(); }
+        function seekToEnd() { state.currentTime = state.duration; updatePlayheadPosition(); }
+        function stepFrame(frames) { state.currentTime = Math.max(0, state.currentTime + (frames / state.fps)); updatePlayheadPosition(); }
+
+        function setAspectRatio(ratio) {
+            state.aspectRatio = ratio;
+            if (ratio === '16:9') { state.canvasWidth = 1280; state.canvasHeight = 720; }
+            else if (ratio === '9:16') { state.canvasWidth = 720; state.canvasHeight = 1280; }
+            else if (ratio === '1:1') { state.canvasWidth = 1000; state.canvasHeight = 1000; }
+            else if (ratio === '4:5') { state.canvasWidth = 800; state.canvasHeight = 1000; }
+
+            initCanvas();
+        }
+
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            if (!files.length) return;
+
+            Array.from(files).forEach((file, index) => {
+                const url = URL.createObjectURL(file);
+                const isVideo = file.type.startsWith('video');
+                const isAudio = file.type.startsWith('audio');
+                const track = isVideo ? 'V1' : (isAudio ? 'A1' : 'V2');
+
+                addClipToTimeline({
+                    id: 'import-' + Date.now() + index,
+                    name: file.name,
+                    type: isVideo ? 'video' : (isAudio ? 'audio' : 'text'),
+                    track: track,
+                    startTime: state.currentTime,
+                    duration: 8,
+                    mediaUrl: url
+                });
+            });
+        }
+
+        function importLocalFilesTrigger() { document.getElementById('mediaFileInput').click(); }
+
+        function loadStockLibrary() {
+            const grid = document.getElementById('stockLibraryGrid');
+            sampleAssets.forEach(asset => {
+                const card = document.createElement('div');
+                card.className = 'p-2 bg-darkBg border border-borderDark rounded-lg hover:border-cyan-400 cursor-pointer text-xs';
+                card.innerHTML = `
+                    <div class="h-16 bg-gray-800 rounded mb-1 bg-cover bg-center" style="background-image: url('${asset.thumb}')"></div>
+                    <div class="font-bold text-gray-200 truncate">${asset.name}</div>
+                `;
+                card.onclick = () => addClipToTimeline({
+                    id: 'stock-' + Date.now(),
+                    name: asset.name,
+                    type: asset.type,
+                    track: 'V1',
+                    startTime: state.currentTime,
+                    duration: asset.duration
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        function addTextClip(text, preset) {
+            addClipToTimeline({
+                id: 'txt-' + Date.now(),
+                name: text,
+                textContent: text,
+                type: 'text',
+                track: 'T1',
+                startTime: state.currentTime,
+                duration: 5,
+                color: '#00f2fe'
+            });
+        }
+
+        function splitSelectedClip() {
+            if (!state.selectedClipId) return;
+            const clip = state.clips.find(c => c.id === state.selectedClipId);
+            if (clip && state.currentTime > clip.startTime && state.currentTime < (clip.startTime + clip.duration)) {
+                pushHistory();
+                const originalDuration = clip.duration;
+                const newDuration1 = state.currentTime - clip.startTime;
+                const newDuration2 = originalDuration - newDuration1;
+
+                clip.duration = newDuration1;
+                document.getElementById(`el-${clip.id}`).style.width = `${newDuration1 * state.timelineZoom}px`;
+
+                addClipToTimeline({
+                    ...clip,
+                    id: 'clip-' + Date.now(),
+                    startTime: state.currentTime,
+                    duration: newDuration2
+                });
+            }
+        }
+
+        function deleteSelectedClip() {
+            if (!state.selectedClipId) return;
+            pushHistory();
+            state.clips = state.clips.filter(c => c.id !== state.selectedClipId);
+            const el = document.getElementById(`el-${state.selectedClipId}`);
+            if (el) el.remove();
+            state.selectedClipId = null;
+        }
+
+        function createNewProject() {
+            if (state.clips.length && !confirm('سيتم مسح كل عناصر المشروع الحالي. هل تريد المتابعة؟')) return;
+            pushHistory();
+            state.clips = [];
+            state.selectedClipId = null;
+            state.currentTime = 0;
+            state.markers = [];
+            rebuildTimeline();
+        }
+
+        function setTimelineTool(tool) {
+            state.tool = tool;
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active', 'bg-cyan-500/20', 'text-cyan-300'));
+            const btn = document.getElementById(`tool-${tool}`);
+            if (btn) btn.classList.add('active', 'bg-cyan-500/20', 'text-cyan-300');
+            const area = document.getElementById('timelineScrollArea');
+            if (area) area.style.cursor = tool === 'split' ? 'crosshair' : 'default';
+        }
+
+        function addTimelineMarker() {
+            const marker = { id: 'marker-' + Date.now(), time: state.currentTime };
+            state.markers.push(marker);
+            const ruler = document.getElementById('timeRuler');
+            const el = document.createElement('div');
+            el.className = 'absolute top-0 bottom-0 w-0.5 bg-amber-400';
+            el.style.left = `${marker.time * state.timelineZoom}px`;
+            el.title = `ماركر عند ${marker.time.toFixed(2)}ث`;
+            if (ruler) ruler.appendChild(el);
+        }
+
+        function updateTimelineZoom(value) {
+            state.timelineZoom = Number(value);
+            rebuildTimeline();
+        }
+
+        function fitTimelineZoom() {
+            const area = document.getElementById('timelineScrollArea');
+            const available = area ? area.clientWidth - 10 : 1200;
+            const fitted = Math.max(20, Math.min(200, Math.floor(available / Math.max(state.duration, 1))));
+            state.timelineZoom = fitted;
+            const slider = document.getElementById('timelineZoomSlider');
+            if (slider) slider.value = fitted;
+            rebuildTimeline();
+        }
+
+        function toggleSnap() {
+            state.snapEnabled = !state.snapEnabled;
+            const btn = document.getElementById('btnSnap');
+            if (btn) {
+                btn.classList.toggle('bg-cyan-500/20', state.snapEnabled);
+                btn.classList.toggle('text-cyan-400', state.snapEnabled);
+            }
+        }
+
+        function toggleLoop() {
+            state.loopEnabled = !state.loopEnabled;
+            const btn = document.getElementById('btnLoop');
+            if (btn) {
+                btn.classList.toggle('bg-cyan-500/20', state.loopEnabled);
+                btn.classList.toggle('text-cyan-400', state.loopEnabled);
+            }
+        }
+
+        function toggleOverlayGrid() {
+            const grid = document.getElementById('gridOverlay');
+            const btn = document.getElementById('btnGridOverlay');
+            if (!grid) return;
+            grid.classList.toggle('hidden');
+            if (btn) btn.classList.toggle('text-cyan-400', !grid.classList.contains('hidden'));
+        }
+
+        function toggleSafeAreas() {
+            const overlay = document.getElementById('safeAreaOverlay');
+            const btn = document.getElementById('btnSafeAreas');
+            if (!overlay) return;
+            overlay.classList.toggle('hidden');
+            if (btn) btn.classList.toggle('text-cyan-400', !overlay.classList.contains('hidden'));
+        }
+
+        function changeCanvasZoom() {
+            const select = document.getElementById('zoomLevel');
+            const value = select ? select.value : 'fit';
+            if (value === 'fit') {
+                canvas.style.width = '';
+                canvas.style.height = '';
+                resizeCanvasDisplay();
+                return;
+            }
+            const zoomVal = Number(value);
+            canvas.style.width = `${state.canvasWidth * zoomVal}px`;
+            canvas.style.height = `${state.canvasHeight * zoomVal}px`;
+        }
+
+        function toggleFullscreenCanvas() {
+            const el = document.getElementById('canvasWrapper');
+            if (!el) return;
+            if (!document.fullscreenElement) {
+                el.requestFullscreen?.().catch(() => {});
+            } else {
+                document.exitFullscreen?.();
+            }
+        }
+
+        const FILTER_PRESETS = {
+            'teal-orange': { exposure: 5, contrast: 20, saturation: 130, temp: -10 },
+            'cyberpunk': { exposure: 10, contrast: 30, saturation: 150, temp: -25 },
+            'vintage': { exposure: -5, contrast: -10, saturation: 70, temp: 25 },
+            'noir': { exposure: 0, contrast: 40, saturation: 0, temp: 0 },
+        };
+        function applyPresetFilter(name) {
+            if (!state.selectedClipId) {
+                alert('اختر عنصراً على التايم لاين أولاً لتطبيق الفلتر عليه.');
+                return;
+            }
+            const preset = FILTER_PRESETS[name];
+            if (!preset) return;
+            const clip = state.clips.find(c => c.id === state.selectedClipId);
+            if (!clip) return;
+            Object.assign(clip, preset);
+            selectClip(clip.id);
+            switchInspectorTab('color');
+        }
+
+        function addKeyframe(type) {
+            if (!state.selectedClipId) {
+                alert('اختر عنصراً على التايم لاين أولاً لإضافة كيفريم.');
+                return;
+            }
+            const clip = state.clips.find(c => c.id === state.selectedClipId);
+            if (!clip) return;
+            if (!clip.keyframes) clip.keyframes = [];
+            clip.keyframes.push({
+                type,
+                time: state.currentTime,
+                posX: clip.posX || 0, posY: clip.posY || 0,
+                scale: clip.scale || 100, rotation: clip.rotation || 0, opacity: clip.opacity || 100,
+            });
+            alert(`تم تسجيل كيفريم عند ${state.currentTime.toFixed(2)} ثانية.`);
+        }
+
+        function toggleShortcutsModal() {
+            const modal = document.getElementById('shortcutsModal');
+            if (modal) modal.classList.toggle('hidden');
+        }
+
+        function toggleLanguage() {
+            const html = document.documentElement;
+            const isArabic = html.getAttribute('lang') !== 'en';
+            html.setAttribute('lang', isArabic ? 'en' : 'ar');
+            html.setAttribute('dir', isArabic ? 'ltr' : 'rtl');
+            const btn = document.getElementById('langBtn');
+            if (btn) btn.textContent = isArabic ? 'عربي / EN' : 'EN / عربي';
+        }
+
+        function toggleTrackMute(track) {
+            state.trackMute[track] = !state.trackMute[track];
+            const lane = document.getElementById(`track-${track}`);
+            if (lane) lane.classList.toggle('opacity-30', state.trackMute[track]);
+            const btn = document.querySelector(`button[onclick="toggleTrackMute('${track}')"]`);
+            if (btn) btn.classList.toggle('text-red-400', state.trackMute[track]);
+        }
+
+        function generateAutoSubtitles() {
+            const source = state.clips.find(c => c.id === state.selectedClipId) || state.clips.find(c => c.track === 'V1');
+            if (!source) {
+                alert('أضف أو اختر مقطع فيديو على التايم لاين أولاً.');
+                return;
+            }
+            const segments = Math.max(1, Math.floor(source.duration / 3));
+            for (let i = 0; i < segments; i++) {
+                addClipToTimeline({
+                    id: 'auto-sub-' + Date.now() + i,
+                    name: `ترجمة ${i + 1}`,
+                    textContent: `ترجمة تلقائية تجريبية رقم ${i + 1}`,
+                    type: 'text',
+                    track: 'T2',
+                    startTime: source.startTime + i * 3,
+                    duration: 3,
+                    color: '#f59e0b',
+                });
+            }
+            alert('هذه ترجمة تجريبية توضيحية فقط — لربط تفريغ صوتي حقيقي تحتاج خدمة تحويل كلام إلى نص حقيقية.');
+        }
+
+        function updateMasterVolume() {
+            const slider = document.getElementById('masterVolume');
+            state.masterVolume = slider ? Number(slider.value) : 80;
+        }
+
+        function setupEventListeners() {
+            // Keyboard Shortcuts
+            window.addEventListener('keydown', e => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+                if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+                else if (e.code === 'KeyS' || e.code === 'KeyC') { splitSelectedClip(); }
+                else if (e.code === 'Delete' || e.code === 'Backspace') { deleteSelectedClip(); }
+            });
+
+            // Timeline Click Seek
+            document.getElementById('timelineScrollArea').onclick = e => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                state.currentTime = Math.max(0, clickX / state.timelineZoom);
+                updatePlayheadPosition();
+            };
+        }
+    </script>
+    <script src="/static/app.js?v=2"></script>
+</body>
+
+</html>

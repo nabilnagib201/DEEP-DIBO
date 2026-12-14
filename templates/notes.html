@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DEEP DIBO // المذكرات</title>
+  <link rel="stylesheet" href="/static/style.css?v=2" />
+</head>
+
+<body class="page-enter">
+  <nav class="os-unified-nav">
+    <a class="nav" href="/"><span>⌂</span><span>الرئيسية</span></a>
+    <a class="nav" href="/dashboard"><span>▦</span><span>لوحة التحكم</span></a>
+    <a class="nav" href="/people"><span>◉</span><span>الأشخاص</span></a>
+    <a class="nav" href="/tasks"><span>✓</span><span>المهام</span></a>
+    <a class="nav" href="/assets"><span>◇</span><span>الأصول</span></a>
+    <a class="nav" href="/analysis"><span>◌</span><span>التحليل</span></a>
+    <a class="nav" href="/notes"><span>▤</span><span>الملاحظات</span></a>
+    <a class="nav" href="/logs"><span>≡</span><span>السجلات</span></a>
+    <a class="nav" href="/terminal"><span>⌘</span><span>الطرفية</span></a>
+    <a class="nav" href="/files"><span>▣</span><span>الملفات</span></a>
+    <a class="nav" href="/settings"><span>⚙</span><span>الإعدادات</span></a>
+    <a class="nav" href="/tshgi3"><span>⚡</span><span>أشياء تجعلك تستمر</span></a>
+    <a class="nav" href="/hub"><span>⌂</span><span>مركز التطبيقات</span></a>
+
+  </nav>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span>DD</span>
+        <div><b>DEEP DIBO</b><small>CYBER OPERATIONS</small></div>
+      </div>
+      <nav class="sidebar-nav" aria-label="القائمة الجانبية">
+        <a class="nav " href="/dashboard"><span class="nav-icon">⌂</span><span>مركز القيادة</span></a>
+        <a class="nav " href="/people"><span class="nav-icon">◎</span><span>الأشخاص</span><em
+            id="side-people">0</em></a>
+        <a class="nav " href="/tasks"><span class="nav-icon">✓</span><span>المهام</span><em id="side-tasks">0</em></a>
+        <a class="nav " href="/assets"><span class="nav-icon">▣</span><span>الأصول</span></a>
+        <a class="nav " href="/analysis"><span class="nav-icon">◌</span><span>التحليل</span></a>
+        <a class="nav " href="/notes"><span class="nav-icon">▤</span><span>المذكرات</span></a>
+        <a class="nav " href="/logs"><span class="nav-icon">≡</span><span>السجل</span><em id="side-logs">0</em></a>
+        <a class="nav " href="/terminal"><span class="nav-icon">⌁</span><span>الطرفية</span></a>
+        <a class="nav " href="/network"><span class="nav-icon">◉</span><span>خريطة العقد</span></a>
+        <a class="nav " href="/archive"><span class="nav-icon">▧</span><span>الأرشيف</span></a>
+        <a class="nav " href="/hub"><span class="nav-icon">▦</span><span>مركز التطبيقات</span></a>
+      </nav>
+      <div class="side-bottom">
+        <div class="online"><i></i> LOCAL NODE ONLINE</div>
+        <button id="logout" class="logout">↪ تسجيل الخروج</button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">DD // SECURE LOCAL NODE</span>
+          <h2>المذكرات</h2>
+        </div>
+        <span class="badge">MANUAL / LOCAL</span>
+      </header>
+      <div class="panel">
+        <h3>مذكرة جديدة</h3>
+        <input id="noteTitle" placeholder="عنوان المذكرة" /><textarea id="noteBody"
+          placeholder="اكتب المذكرة هنا..."></textarea><button type="button" class="primary" onclick="addNote()">
+          حفظ المذكرة
+        </button>
+      </div>
+      <div id="notesList" class="cards"></div>
+    </main>
+  </div>
+  <div id="toast"></div>
+  <script src="/static/app.js?v=2"></script>
+</body>
+
+</html>

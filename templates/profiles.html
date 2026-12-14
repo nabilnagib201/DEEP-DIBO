@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DEEP DIBO // HUB</title>
+    <link rel="stylesheet" href="/static/style.css?v=2">
+    <style>
+        .hub-page {
+            animation: hubIn .45s ease both;
+        }
+
+        @keyframes hubIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hub-header {
+            margin-bottom: 28px;
+        }
+
+        .hub-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+
+            gap: 16px;
+        }
+
+        .hub-card {
+            position: relative;
+
+            min-height: 175px;
+
+            padding: 22px;
+
+            display: flex;
+            flex-direction: column;
+
+            justify-content: space-between;
+
+            text-decoration: none;
+
+            color: inherit;
+
+            background:
+                linear-gradient(145deg,
+                    rgba(17, 29, 42, .96),
+                    rgba(9, 16, 24, .98));
+
+            border: 1px solid rgba(150, 180, 205, .13);
+
+            border-radius: 16px;
+
+            overflow: hidden;
+
+            transition:
+                transform .25s ease,
+                border-color .25s ease,
+                box-shadow .25s ease;
+        }
+
+        .hub-card::before {
+            content: "";
+
+            position: absolute;
+
+            top: 0;
+            right: 0;
+            left: 0;
+
+            height: 2px;
+
+            background:
+                linear-gradient(90deg,
+                    transparent,
+                    #5fb3ff,
+                    transparent);
+
+            opacity: 0;
+
+            transition: opacity .25s ease;
+        }
+
+        .hub-card:hover {
+            transform: translateY(-5px);
+
+            border-color:
+                rgba(95, 179, 255, .32);
+
+            box-shadow:
+                0 18px 45px rgba(0, 0, 0, .28),
+                0 0 25px rgba(95, 179, 255, .06);
+        }
+
+        .hub-card:hover::before {
+            opacity: 1;
+        }
+
+        .hub-icon {
+            width: 48px;
+            height: 48px;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 12px;
+
+            color: #91d0ff;
+
+            background:
+                rgba(95, 179, 255, .08);
+
+            border:
+                1px solid rgba(95, 179, 255, .14);
+
+            font-size: 20px;
+
+            font-family: "JetBrains Mono", monospace;
+        }
+
+        .hub-card h3 {
+            margin: 18px 0 6px;
+
+            font-size: 17px;
+
+            color: #edf4f8;
+        }
+
+        .hub-card p {
+            margin: 0;
+
+            color: #7f94a5;
+
+            font-size: 11px;
+
+            line-height: 1.7;
+        }
+
+        .hub-arrow {
+            position: absolute;
+
+            left: 18px;
+            bottom: 18px;
+
+            color: #526b7d;
+
+            font-family: "JetBrains Mono", monospace;
+
+            transition: .2s ease;
+        }
+
+        .hub-card:hover .hub-arrow {
+            color: #5fb3ff;
+
+            transform: translateX(-4px);
+        }
+
+        .hub-category {
+            margin-bottom: 12px;
+
+            color: #62798c;
+
+            font-family: "JetBrains Mono", monospace;
+
+            font-size: 9px;
+
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+
+<body class="page-enter">
+    <!-- الـ Unified Nav بتاعك يفضل موجود هنا -->
+    <nav class="os-unified-nav">
+        <a class="nav" href="/"><span>⌂</span><span>الرئيسية</span></a>
+        <a class="nav" href="/dashboard"><span>▦</span><span>لوحة التحكم</span></a>
+        <a class="nav" href="/people"><span>◉</span><span>الأشخاص</span></a>
+        <a class="nav" href="/tasks"><span>✓</span><span>المهام</span></a>
+        <a class="nav" href="/assets"><span>◇</span><span>الأصول</span></a>
+        <a class="nav" href="/analysis"><span>◌</span><span>التحليل</span></a>
+        <a class="nav" href="/notes"><span>▤</span><span>الملاحظات</span></a>
+        <a class="nav" href="/logs"><span>≡</span><span>السجلات</span></a>
+        <a class="nav" href="/terminal"><span>⌘</span><span>الطرفية</span></a>
+        <a class="nav" href="/files"><span>▣</span><span>الملفات</span></a>
+        <a class="nav" href="/settings"><span>⚙</span><span>الإعدادات</span></a>
+        <a class="nav" href="/tshgi3"><span>⚡</span><span>أشياء تجعلك تستمر</span></a>
+        <a class="nav" href="/hub"><span>⌂</span><span>مركز التطبيقات</span></a>
+
+    </nav>
+
+
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">
+                    <span>DD</span>
+                </div>
+                <div class="brand-info">
+                    <b>DEEP DIBO</b>
+                    <small>CYBER OPERATIONS</small>
+                </div>
+            </div>
+
+
+            <div class="sidebar-label">
+                LOCAL SYSTEM
+            </div>
+
+
+            <nav class="sidebar-nav" aria-label="القائمة الجانبية">
+
+                <a class="nav" href="/dashboard">
+                    <span class="nav-icon">⌂</span>
+                    <span>مركز القيادة</span>
+                </a>
+
+                <a class="nav" href="/people">
+                    <span class="nav-icon">◎</span>
+                    <span>الأشخاص</span>
+                </a>
+
+                <a class="nav" href="/tasks">
+                    <span class="nav-icon">✓</span>
+                    <span>المهام</span>
+                </a>
+
+                <a class="nav" href="/assets">
+                    <span class="nav-icon">▣</span>
+                    <span>الأصول</span>
+                </a>
+
+                <a class="nav" href="/analysis">
+                    <span class="nav-icon">◌</span>
+                    <span>التحليل</span>
+                </a>
+
+                <a class="nav" href="/notes">
+                    <span class="nav-icon">▤</span>
+                    <span>المذكرات</span>
+                </a>
+
+                <a class="nav" href="/logs">
+                    <span class="nav-icon">≡</span>
+                    <span>السجل</span>
+                </a>
+
+                <a class="nav" href="/terminal">
+                    <span class="nav-icon">⌁</span>
+                    <span>الطرفية</span>
+                </a>
+
+                <a class="nav" href="/network">
+                    <span class="nav-icon">◉</span>
+                    <span>خريطة العقد</span>
+                </a>
+
+                <a class="nav" href="/archive">
+                    <span class="nav-icon">▧</span>
+                    <span>الأرشيف</span>
+                </a>
+
+                <a class="nav" href="/hub">
+                    <span class="nav-icon">▦</span>
+                    <span>مركز التطبيقات</span>
+                </a>
+
+            </nav>
+
+
+            <div class="side-bottom">
+
+                <div class="online">
+                    <i></i>
+                    <span>LOCAL NODE ONLINE</span>
+                </div>
+
+                <div class="logout-container">
+
+                    <button id="logout" class="logout-btn" type="button">
+                        <span>↪</span>
+                        <span>تسجيل الخروج</span>
+                    </button>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <span class="eyebrow">DD // SECURE LOCAL NODE</span>
+                    <h2>الشخصيات</h2>
+                </div>
+                <span class="badge">MANUAL / LOCAL</span>
+            </header>
+            <section class="hero">
+                <div>
+                    <span>CYBER OPERATIONS</span>
+                    <h1>مرحباً بك في DEEP DIBO</h1>
+                    <p>
+                        شخصياتك التي تخدع الواقع، وتدير عملياتك السيبرانية.
+                    </p>
+                    <div class="hero-badges">
+                        <i>NODE: LOCAL</i><i>STATUS: SECURE</i><i>MODE: MANUAL DATA</i>
+                    </div>
+                </div>
+                <div class="radar"><span></span></div>
+            </section>
+
+            <section class="hub-page">
+
+                <div class="hub-header">
+
+                    <div class="hub-category">
+                        SYSTEM MODULES
+                    </div>
+
+                    <h3>
+                        اختر القسم
+                    </h3>
+
+                </div>
+
+
+                <div class="hub-grid">
+
+
+                    <a class="hub-card" href="/profile-dibo">
+
+                        <div>
+                            <div class="hub-icon">⌂</div>
+
+                            <h3>
+                                DIBO MARK
+                            </h3>
+
+                            <p>
+                                مفيش حاجة اسمها DIBO MARK، ده مجرد شخصية من شخصياتك السيبرانية. <br>
+                                <span style="size: 29px; color: #ffd34d;">تسليه</span>
+                            </p>
+                        </div>
+
+                        <span class="hub-arrow">
+                            ←
+                        </span>
+
+                    </a>
+                    <a class="hub-card" href="/profile-verena">
+
+                        <div>
+                            <div class="hub-icon">⌂</div>
+
+                            <h3>
+                                VERENA MINA
+                            </h3>
+
+                            <p>
+                                مفيش حاجة اسمها VERENA MINA، ده مجرد شخصية من شخصياتك السيبرانية. <br>
+                                <span style="size: 29px; color: #ffd34d;">جمع مال</span>
+                            </p>
+                        </div>
+
+                        <span class="hub-arrow">
+                            ←
+                        </span>
+
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <footer class="system-footer">
+
+                <span>DEEP DIBO SYSTEM</span>
+
+                <span>/</span>
+
+                <span>APPLICATION HUB</span>
+
+                <span>/</span>
+
+                <span>LOCAL</span>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <div id="toast"></div>
+
+    <script src="/static/app.js?v=2"></script>
+
+</body>
+
+</html>

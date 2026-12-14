@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>DEEP DIBO // الأرشيف</title>
+    <link rel="stylesheet" href="/static/style.css?v=2">
+</head>
+
+<body class="page-enter">
+    <nav class="os-unified-nav">
+        <a class="nav" href="/"><span>⌂</span><span>الرئيسية</span></a>
+        <a class="nav" href="/dashboard"><span>▦</span><span>لوحة التحكم</span></a>
+        <a class="nav" href="/people"><span>◉</span><span>الأشخاص</span></a>
+        <a class="nav" href="/tasks"><span>✓</span><span>المهام</span></a>
+        <a class="nav" href="/assets"><span>◇</span><span>الأصول</span></a>
+        <a class="nav" href="/analysis"><span>◌</span><span>التحليل</span></a>
+        <a class="nav" href="/notes"><span>▤</span><span>الملاحظات</span></a>
+        <a class="nav" href="/logs"><span>≡</span><span>السجلات</span></a>
+        <a class="nav" href="/terminal"><span>⌘</span><span>الطرفية</span></a>
+        <a class="nav" href="/files"><span>▣</span><span>الملفات</span></a>
+        <a class="nav" href="/settings"><span>⚙</span><span>الإعدادات</span></a>
+        <a class="nav" href="/tshgi3"><span>⚡</span><span>أشياء تجعلك تستمر</span></a>
+        <a class="nav" href="/hub"><span>⌂</span><span>مركز التطبيقات</span></a>
+
+    </nav>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand"><span>DD</span>
+                <div><b>DEEP DIBO</b><small>LOCAL CYBER CONSOLE</small></div>
+            </div>
+            <nav><a class="nav " href="/dashboard">⌂ <span>مركز القيادة</span></a>
+                <a class="nav " href="/people">◎ <span>الأشخاص</span><em id="side-people">0</em></a>
+                <a class="nav " href="/tasks">✓ <span>المهام</span><em id="side-tasks">0</em></a>
+                <a class="nav " href="/assets">▣ <span>الأصول</span></a>
+                <a class="nav " href="/analysis">◌ <span>التحليل</span></a>
+                <a class="nav " href="/notes">▤ <span>المذكرات</span></a>
+                <a class="nav " href="/tshgi3">⚡ <span>أشياء تجعلك تستمر</span></a>
+                <a class="nav " href="/logs">≡ <span>السجل</span><em id="side-logs">0</em></a>
+                <a class="nav " href="/terminal">⌁ <span>الطرفية المحلية</span></a>
+                <a class="nav " href="/network">◉ <span>خريطة العقد</span></a>
+                <a class="nav " href="/archive">▧ <span>الأرشيف</span></a>
+            </nav>
+            <div class="side-bottom">
+                <div class="online"><i></i> LOCAL NODE ONLINE</div><button id="logout" class="logout">↪ تسجيل
+                    الخروج</button>
+            </div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div><span class="eyebrow">DD // LOCAL NODE</span>
+                    <h2>الأرشيف المحلي</h2>
+                </div><span class="badge">SIMULATION / LOCAL</span>
+            </header>
+            <section class="panel">
+                <div class="section-kicker">LOCAL ARCHIVE</div>
+                <h3>ملخص الأرشيف</h3>
+                <div id="systemRows" class="rows">
+                    <div class="empty">جاري القراءة...</div>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="section-kicker">DESIGN NOTE</div>
+                <h3>شكل شبيه بالـ Deep Web</h3>
+                <p class="muted">هذه واجهة محلية مستوحاة من أجواء الشبكات المخفية: ألوان داكنة، عقد، طرفية وسجل عمليات،
+                    لكنها لا توفر وصولًا إلى خدمات .onion أو محتوى غير قانوني.</p>
+            </section>
+        </main>
+    </div>
+    <div id="toast"></div>
+    <script src="/static/app.js?v=2"></script>
+    <script>
+        (async () => {
+            try {
+                const d = await api("/api/system"); const fmt = n => (n / 1024 / 1024 / 1024).toFixed(2) + " GB"; document.getElementById("systemRows").innerHTML = [
+                    ["العقدة", d.host], ["النظام", d.os], ["Python", d.python], ["مجلد المشروع", d.folder], ["المساحة المستخدمة", fmt(d.disk.used)], ["المساحة المتاحة", fmt(d.disk.free)], ["السجلات", d.records.logs], ["الأشخاص", d.records.people], ["المهام", d.records.tasks], ["آخر فحص", fmtDate(d.time)]
+                ].map(x => `<div class="row"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join("")
+            } catch (e) { toast(e.message, "error") }
+        })();
+    </script>
+</body>
+
+</html>

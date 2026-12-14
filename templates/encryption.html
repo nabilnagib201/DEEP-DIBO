@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>DEEP OS — Text Encryption</title>
+    <link rel="stylesheet" href="/static/style.css?v=2" />
+
+
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #05070b;
+            --panel: #0a1017;
+            --panel2: #0d151e;
+            --line: #1b2b39;
+            --text: #dbe8f2;
+            --muted: #687d8e;
+            --blue: #55b7ff;
+            --cyan: #4ee0d2;
+            --green: #63d29e;
+            --red: #ff596b;
+            --gold: #d7b85c;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 20% 0%, #0b1b27 0, transparent 35%),
+                radial-gradient(circle at 90% 100%, #07191b 0, transparent 30%),
+                #05070b;
+            color: var(--text);
+            font-family: Arial, Tahoma, sans-serif;
+        }
+
+        body:before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: .13;
+            background-image:
+                linear-gradient(#55b7ff12 1px, transparent 1px),
+                linear-gradient(90deg, #55b7ff12 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: #070c12f5;
+            border-left: 1px solid var(--line);
+            z-index: 5;
+        }
+
+        .logo {
+            padding: 25px 20px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .logo h2 {
+            color: var(--blue);
+            font-size: 20px;
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 10px;
+            font-family: monospace;
+        }
+
+        .nav {
+            padding: 15px 10px;
+        }
+
+        .nav-title {
+            color: #405364;
+            font-size: 9px;
+            font-family: monospace;
+            margin: 12px 10px 7px;
+            letter-spacing: 1px;
+        }
+
+        .nav a {
+            display: block;
+            text-decoration: none;
+            color: #8296a7;
+            padding: 11px 13px;
+            margin: 3px 0;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .nav a:hover {
+            background: #101a24;
+            color: white;
+        }
+
+        .nav a.active {
+            color: var(--blue);
+            background: #55b7ff0e;
+            border-right: 2px solid var(--blue);
+        }
+
+        .online {
+            position: absolute;
+            bottom: 20px;
+            right: 15px;
+            left: 15px;
+            padding: 11px;
+            border: 1px solid #18352f;
+            background: #07130f;
+            color: var(--green);
+            border-radius: 5px;
+            font: 10px monospace;
+        }
+
+        /* MAIN */
+
+        .main {
+            margin-right: 250px;
+            padding: 35px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .tag {
+            color: var(--cyan);
+            font: 11px monospace;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            margin-top: 7px;
+            font-size: 27px;
+        }
+
+        .sub {
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .local {
+            color: var(--green);
+            border: 1px solid #21483d;
+            background: #07120f;
+            border-radius: 5px;
+            padding: 8px 12px;
+            font: 10px monospace;
+        }
+
+        /* GRID */
+
+        .grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 320px;
+            gap: 18px;
+        }
+
+        .panel {
+            background: #091019ee;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .head {
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .head strong {
+            font-size: 12px;
+        }
+
+        .code {
+            color: #526a7b;
+            font: 9px monospace;
+        }
+
+        .content {
+            padding: 15px;
+        }
+
+        /* TEXT */
+
+        textarea {
+            display: block;
+            width: 100%;
+            min-height: 250px;
+            resize: vertical;
+            border: 1px solid #192c3a;
+            background: #050a0f;
+            color: #d4e4ee;
+            border-radius: 5px;
+            outline: none;
+            padding: 15px;
+            font: 13px monospace;
+            line-height: 1.7;
+        }
+
+        textarea:focus {
+            border-color: #315e78;
+        }
+
+        textarea::placeholder {
+            color: #40515e;
+        }
+
+        /* FORM */
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #728697;
+            font-size: 10px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            height: 42px;
+            border: 1px solid #1b2b39;
+            background: #060b10;
+            color: #dbe8f2;
+            border-radius: 5px;
+            padding: 0 12px;
+            outline: none;
+            font-size: 12px;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #376782;
+        }
+
+        .field {
+            margin-bottom: 15px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        button {
+            height: 42px;
+            border: 1px solid #223746;
+            border-radius: 5px;
+            background: #0d1720;
+            color: #9eb3c2;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #14222d;
+        }
+
+        .encrypt {
+            color: var(--cyan);
+            border-color: #28665f;
+        }
+
+        .decrypt {
+            color: var(--blue);
+            border-color: #285776;
+        }
+
+        .clear {
+            grid-column: 1/-1;
+            color: #a2767d;
+        }
+
+        .copy {
+            height: 30px;
+            padding: 0 12px;
+            font-size: 10px;
+        }
+
+        /* INFO */
+
+        .info {
+            border-top: 1px solid var(--line);
+            margin-top: 15px;
+            padding-top: 15px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 9px 0;
+            border-bottom: 1px solid #12202b;
+            font-size: 11px;
+        }
+
+        .info-row span:first-child {
+            color: var(--muted);
+        }
+
+        .info-row span:last-child {
+            color: #a8bac7;
+            font-family: monospace;
+        }
+
+        .status {
+            margin-top: 15px;
+            padding: 12px;
+            border: 1px solid #193d35;
+            background: #07120f;
+            color: var(--green);
+            border-radius: 5px;
+            font: 10px monospace;
+        }
+
+        .footer {
+            padding: 12px;
+            color: #4f6575;
+            font: 9px monospace;
+        }
+
+        /* TOAST */
+
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            padding: 12px 17px;
+            background: #0b151d;
+            border: 1px solid #294252;
+            border-radius: 5px;
+            color: #b8cedd;
+            font: 11px monospace;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: .2s;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* MOBILE */
+
+        @media(max-width:850px) {
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                border-left: 0;
+                border-bottom: 1px solid var(--line);
+            }
+
+            .nav {
+                display: none;
+            }
+
+            .online {
+                display: none;
+            }
+
+            .main {
+                margin-right: 0;
+                padding: 18px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .top {
+                align-items: flex-start;
+                gap: 15px;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span>DD</span>
+            <div><b>DEEP DIBO</b><small>CYBER OPERATIONS</small></div>
+        </div>
+        <nav class="sidebar-nav" aria-label="القائمة الجانبية">
+            <a class="nav " href="/dashboard"><span class="nav-icon">⌂</span><span>مركز القيادة</span></a>
+            <a class="nav " href="/people"><span class="nav-icon">◎</span><span>الأشخاص</span><em
+                    id="side-people">0</em></a>
+            <a class="nav " href="/tasks"><span class="nav-icon">✓</span><span>المهام</span><em
+                    id="side-tasks">0</em></a>
+            <a class="nav " href="/assets"><span class="nav-icon">▣</span><span>الأصول</span></a>
+            <a class="nav " href="/analysis"><span class="nav-icon">◌</span><span>التحليل</span></a>
+            <a class="nav " href="/notes"><span class="nav-icon">▤</span><span>المذكرات</span></a>
+            <a class="nav " href="/logs"><span class="nav-icon">≡</span><span>السجل</span><em id="side-logs">0</em></a>
+            <a class="nav " href="/terminal"><span class="nav-icon">⌁</span><span>الطرفية</span></a>
+            <a class="nav " href="/network"><span class="nav-icon">◉</span><span>خريطة العقد</span></a>
+            <a class="nav " href="/archive"><span class="nav-icon">▧</span><span>الأرشيف</span></a>
+            <a class="nav " href="/hub"><span class="nav-icon">▦</span><span>مركز التطبيقات</span></a>
+        </nav>
+        <div class="side-bottom">
+            <button id="logout" class="logout">↪ تسجيل الخروج</button>
+        </div>
+    </aside>
+
+
+    <main class="main">
+
+        <header class="top">
+
+            <div>
+                <div class="tag">CRYPTOGRAPHY // LOCAL</div>
+                <h1>Text Encryption</h1>
+                <div class="sub">
+                    أداة تشفير نصوص تعمل بالكامل داخل المتصفح
+                </div>
+            </div>
+
+            <div class="local">
+                LOCAL ONLY
+            </div>
+
+        </header>
+
+
+        <div class="grid">
+
+            <!-- LEFT -->
+
+            <section>
+
+                <div class="panel">
+
+                    <div class="head">
+                        <strong>INPUT BUFFER</strong>
+                        <span class="code">TEXT://INPUT</span>
+                    </div>
+
+                    <div class="content">
+
+                        <textarea id="input" placeholder="اكتب النص هنا..."></textarea>
+
+                    </div>
+
+                </div>
+
+
+                <div class="panel">
+
+                    <div class="head">
+
+                        <strong>OUTPUT BUFFER</strong>
+
+                        <button class="copy" onclick="copyResult()">
+                            COPY
+                        </button>
+
+                    </div>
+
+                    <div class="content">
+
+                        <textarea id="output" readonly placeholder="ستظهر النتيجة هنا..."></textarea>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- RIGHT -->
+
+            <aside>
+
+                <div class="panel">
+
+                    <div class="head">
+                        <strong>ENCRYPTION</strong>
+                        <span class="code">XOR</span>
+                    </div>
+
+                    <div class="content">
+
+                        <div class="field">
+
+                            <label>ALGORITHM</label>
+
+                            <select>
+                                <option>XOR CIPHER</option>
+                            </select>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label>SECRET KEY</label>
+
+                            <input id="key" type="text" placeholder="اكتب المفتاح...">
+
+                        </div>
+
+
+                        <div class="buttons">
+
+                            <button class="encrypt" onclick="encrypt()">
+                                🔐 تشفير
+                            </button>
+
+                            <button class="decrypt" onclick="decrypt()">
+                                🔓 فك التشفير
+                            </button>
+
+                            <button class="clear" onclick="clearAll()">
+                                CLEAR
+                            </button>
+
+                        </div>
+
+
+                        <div class="info-row">
+                            <span>MODE</span>
+                            <span>AES-256-GCM</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span>PROCESSING</span>
+                            <span>LOCAL</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span>BACKEND</span>
+                            <span>NODE.JS</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span>API</span>
+                            <span>NONE / LOCAL</span>
+                        </div>
+
+
+                        <div class="status" id="status">
+                            READY // WAITING
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+
+        <div class="footer">
+            DEEP OS // TEXT ENCRYPTION MODULE // AES-256-GCM // LOCAL ONLY
+        </div>
+
+    </main>
+
+
+    <div class="toast" id="toast"></div>
+
+
+    <script>
+        async function encrypt() {
+
+            const text = input.value;
+            const password = key.value;
+
+            if (!text) {
+                setStatus("ERROR // INPUT EMPTY", true);
+                toast("اكتب النص أولًا");
+                return;
+            }
+
+            if (!password) {
+                setStatus("ERROR // KEY REQUIRED", true);
+                toast("اكتب المفتاح");
+                return;
+            }
+
+            try {
+
+                setStatus("PROCESSING // ENCRYPTING");
+
+                const response = await fetch("/encrypt", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        text,
+                        password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error);
+                }
+
+                output.value = data.result;
+
+                setStatus("SUCCESS // AES-256-GCM");
+
+                toast("تم التشفير محليًا");
+
+            } catch (error) {
+
+                console.error(error);
+
+                setStatus("ERROR // ENCRYPTION FAILED", true);
+                toast("فشل التشفير");
+            }
+        }
+
+
+        async function decrypt() {
+
+            const encrypted = input.value;
+            const password = key.value;
+
+            if (!encrypted) {
+                setStatus("ERROR // INPUT EMPTY", true);
+                toast("ضع النص المشفر");
+                return;
+            }
+
+            if (!password) {
+                setStatus("ERROR // KEY REQUIRED", true);
+                toast("اكتب المفتاح");
+                return;
+            }
+
+            try {
+
+                setStatus("PROCESSING // DECRYPTING");
+
+                const response = await fetch("/decrypt", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        encrypted,
+                        password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error);
+                }
+
+                output.value = data.result;
+
+                setStatus("SUCCESS // DECRYPTED");
+
+                toast("تم فك التشفير");
+
+            } catch (error) {
+
+                output.value = "";
+
+                setStatus(
+                    "ERROR // INVALID PASSWORD OR DATA",
+                    true
+                );
+
+                toast("المفتاح أو البيانات غير صحيحة");
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>
